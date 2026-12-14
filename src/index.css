@@ -39,43 +39,43 @@
 
 /* Aurora Mesh Canvas */
 .bg-aurora-mesh {
-  background-color: #eef6f9;
+  background-color: #d8eef5;
   background-image:
-    radial-gradient(at 10% 8%, rgba(20, 184, 166, 0.24) 0px, transparent 48%),
-    radial-gradient(at 88% 12%, rgba(56, 189, 248, 0.22) 0px, transparent 45%),
-    radial-gradient(at 82% 85%, rgba(129, 140, 248, 0.20) 0px, transparent 50%),
-    radial-gradient(at 16% 88%, rgba(45, 212, 191, 0.18) 0px, transparent 48%),
-    radial-gradient(at 52% 48%, rgba(251, 113, 133, 0.08) 0px, transparent 52%);
+    radial-gradient(circle at 12% 10%, rgba(13, 148, 136, 0.46) 0px, transparent 46%),
+    radial-gradient(circle at 88% 14%, rgba(14, 165, 233, 0.44) 0px, transparent 44%),
+    radial-gradient(circle at 82% 84%, rgba(99, 102, 241, 0.40) 0px, transparent 48%),
+    radial-gradient(circle at 14% 86%, rgba(45, 212, 191, 0.42) 0px, transparent 46%),
+    radial-gradient(circle at 52% 48%, rgba(244, 114, 182, 0.22) 0px, transparent 52%);
   background-attachment: fixed;
 }
 
 /* Frosted Glass Surfaces */
 .glass-card {
-  background: rgba(255, 255, 255, 0.68);
-  backdrop-filter: blur(18px) saturate(165%);
-  -webkit-backdrop-filter: blur(18px) saturate(165%);
-  border: 1px solid rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.48);
+  backdrop-filter: blur(22px) saturate(185%);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
   box-shadow:
-    0 8px 28px rgba(15, 23, 42, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    0 10px 32px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
 .glass-bar {
-  background: rgba(255, 255, 255, 0.74);
-  backdrop-filter: blur(22px) saturate(180%);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
-  border-color: rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.56);
+  backdrop-filter: blur(24px) saturate(190%);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  border-color: rgba(255, 255, 255, 0.68);
 }
 
 .glass-modal {
-  background: rgba(255, 255, 255, 0.86);
-  backdrop-filter: blur(26px) saturate(185%);
-  -webkit-backdrop-filter: blur(26px) saturate(185%);
-  border: 1px solid rgba(255, 255, 255, 0.88);
-  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.16);
+  background: rgba(255, 255, 255, 0.76);
+  backdrop-filter: blur(28px) saturate(195%);
+  -webkit-backdrop-filter: blur(28px) saturate(195%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 24px 55px rgba(15, 23, 42, 0.18);
 }
 
 .glass-subcard {
-  background: rgba(255, 255, 255, 0.56);
-  border: 1px solid rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.44);
+  border: 1px solid rgba(255, 255, 255, 0.7);
 }
