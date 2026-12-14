@@ -115,13 +115,38 @@ try {
   assert.equal(bobDash.json.to_pay_paise, 50000);
   assert.equal(bobDash.json.my_month_spend_paise, 50000);
 
+  // Edit the shared dinner from ₹1,000 to ₹1,200 (₹600 each)
+  const editExp = await apiFetch(`/api/expenses/${exp1.json.id}`, {
+    method: 'PUT',
+    cookie: aliceCookie,
+    body: {
+      title: 'Beach Shack Dinner (Updated)',
+      amount_rupees: 1200,
+      category: 'Food & Drinks',
+      expense_type: 'shared',
+      split_mode: 'equal',
+      paid_by: aliceId,
+      group_id: groupId,
+      participant_ids: [aliceId, bobId],
+    },
+  });
+  assert.equal(editExp.status, 200);
+
+  const aliceAfterEdit = await apiFetch('/api/dashboard', { cookie: aliceCookie });
+  assert.equal(aliceAfterEdit.json.to_receive_paise, 60000);
+  assert.equal(aliceAfterEdit.json.my_month_spend_paise, 90000); // ₹600 share + ₹300 personal
+
+  const bobAfterEdit = await apiFetch('/api/dashboard', { cookie: bobCookie });
+  assert.equal(bobAfterEdit.json.to_pay_paise, 60000);
+
+  // Bob settles ₹600 with Alice
   const settle = await apiFetch('/api/settlements', {
     method: 'POST',
     cookie: bobCookie,
     body: {
       from_user_id: bobId,
       to_user_id: aliceId,
-      amount_rupees: 500,
+      amount_rupees: 600,
       group_id: groupId,
       method: 'UPI',
     },

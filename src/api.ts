@@ -74,6 +74,8 @@ export const api = {
   },
   createExpense: (payload: Record<string, unknown>) =>
     request<{ id: number }>('/api/expenses', { method: 'POST', body: JSON.stringify(payload) }),
+  updateExpense: (id: number, payload: Record<string, unknown>) =>
+    request<{ id: number }>(`/api/expenses/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
   deleteExpense: (id: number) =>
     request<{ ok: boolean }>(`/api/expenses/${id}`, { method: 'DELETE' }),
 

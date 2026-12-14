@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { X, Plus, Users, HandCoins, Wallet } from 'lucide-react';
 import { api } from '../api';
-import type { Friend, GroupSummary, User } from '../types';
+import type { Expense, Friend, GroupSummary, User } from '../types';
 import { EXPENSE_CATEGORIES, formatRupees } from '../utils/format';
 
 export function AddExpenseModal({
@@ -9,6 +9,7 @@ export function AddExpenseModal({
   friends,
   groups,
   defaultGroupId = null,
+  initialExpense = null,
   onClose,
   onSaved,
   onFriendAdded,
@@ -17,27 +18,73 @@ export function AddExpenseModal({
   friends: Friend[];
   groups: GroupSummary[];
   defaultGroupId?: number | null;
+  initialExpense?: Expense | null;
   onClose: () => void;
   onSaved: () => void;
   onFriendAdded: (friend: Friend) => void;
 }) {
-  const [mode, setMode] = useState<'shared' | 'iou' | 'personal'>('shared');
-  const [title, setTitle] = useState('');
-  const [amount, setAmount] = useState('');
-  const [category, setCategory] = useState('Food & Drinks');
-  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
-  const [notes, setNotes] = useState('');
-  const [groupId, setGroupId] = useState<string>(defaultGroupId ? String(defaultGroupId) : '');
+  const [mode, setMode] = useState<'shared' | 'iou' | 'personal'>(
+    initialExpense ? initialExpense.expense_type : 'shared'
+  );
+  const [title, setTitle] = useState(initialExpense ? initialExpense.title : '');
+  const [amount, setAmount] = useState(
+    initialExpense ? String(initialExpense.amount_paise / 100) : ''
+  );
+  const [category, setCategory] = useState(
+    initialExpense ? initialExpense.category : 'Food & Drinks'
+  );
+  const [date, setDate] = useState(
+    initialExpense
+      ? initialExpense.expense_date.slice(0, 10)
+      : new Date().toISOString().slice(0, 10)
+  );
+  const [notes, setNotes] = useState(initialExpense ? initialExpense.notes || '' : '');
+  const [groupId, setGroupId] = useState<string>(
+    initialExpense?.group_id
+      ? String(initialExpense.group_id)
+      : defaultGroupId
+        ? String(defaultGroupId)
+        : ''
+  );
 
   // Shared options
-  const [paidBy, setPaidBy] = useState<number>(me.id);
-  const [splitMode, setSplitMode] = useState<'equal' | 'exact' | 'percent'>('equal');
-  const [selectedIds, setSelectedIds] = useState<number[]>([me.id]);
-  const [customValues, setCustomValues] = useState<Record<number, string>>({});
+  const [paidBy, setPaidBy] = useState<number>(initialExpense ? initialExpense.paid_by : me.id);
+  const [splitMode, setSplitMode] = useState<'equal' | 'exact' | 'percent'>(
+    initialExpense && initialExpense.split_mode !== 'iou' ? initialExpense.split_mode : 'equal'
+  );
+  const [selectedIds, setSelectedIds] = useState<number[]>(
+    initialExpense && initialExpense.splits.length > 0
+      ? initialExpense.splits.map((s) => Number(s.user_id))
+      : [me.id]
+  );
+  const [customValues, setCustomValues] = useState<Record<number, string>>(() => {
+    if (!initialExpense) return {};
+    const map: Record<number, string> = {};
+    if (initialExpense.split_mode === 'exact') {
+      for (const s of initialExpense.splits) {
+        map[Number(s.user_id)] = String(s.share_paise / 100);
+      }
+    } else if (initialExpense.split_mode === 'percent' && initialExpense.amount_paise > 0) {
+      for (const s of initialExpense.splits) {
+        const pct = Math.round((s.share_paise / initialExpense.amount_paise) * 10000) / 100;
+        map[Number(s.user_id)] = String(pct);
+      }
+    }
+    return map;
+  });
 
   // IOU options
-  const [iouDirection, setIouDirection] = useState<'gave' | 'took'>('gave');
-  const [iouFriendId, setIouFriendId] = useState<string>(friends[0] ? String(friends[0].id) : '');
+  const [iouDirection, setIouDirection] = useState<'gave' | 'took'>(
+    initialExpense?.expense_type === 'iou' && initialExpense.paid_by !== me.id ? 'took' : 'gave'
+  );
+  const [iouFriendId, setIouFriendId] = useState<string>(() => {
+    if (initialExpense?.expense_type === 'iou') {
+      return initialExpense.paid_by === me.id
+        ? String(initialExpense.splits[0]?.user_id || '')
+        : String(initialExpense.paid_by);
+    }
+    return friends[0] ? String(friends[0].id) : '';
+  });
 
   // Quick add guest friend inline
   const [showQuickGuest, setShowQuickGuest] = useState(false);
@@ -104,8 +151,9 @@ export function AddExpenseModal({
 
     try {
       setSaving(true);
+      let payload: Record<string, unknown>;
       if (mode === 'personal') {
-        await api.createExpense({
+        payload = {
           title: title.trim(),
           amount_rupees: numAmount,
           category,
@@ -114,7 +162,7 @@ export function AddExpenseModal({
           paid_by: me.id,
           expense_date: isoDate,
           notes,
-        });
+        };
       } else if (mode === 'iou') {
         const fid = Number(iouFriendId);
         if (!fid) {
@@ -122,7 +170,7 @@ export function AddExpenseModal({
           setSaving(false);
           return;
         }
-        await api.createExpense({
+        payload = {
           title: title.trim(),
           amount_rupees: numAmount,
           category: 'Other',
@@ -133,14 +181,14 @@ export function AddExpenseModal({
           group_id: groupId ? Number(groupId) : null,
           expense_date: isoDate,
           notes,
-        });
+        };
       } else {
         if (selectedIds.length === 0) {
           setError('Select at least one person to split with');
           setSaving(false);
           return;
         }
-        const payload: Record<string, unknown> = {
+        payload = {
           title: title.trim(),
           amount_rupees: numAmount,
           category,
@@ -164,6 +212,11 @@ export function AddExpenseModal({
             percent: Number(customValues[uid] || 0),
           }));
         }
+      }
+
+      if (initialExpense) {
+        await api.updateExpense(initialExpense.id, payload);
+      } else {
         await api.createExpense(payload);
       }
       onSaved();
@@ -178,7 +231,9 @@ export function AddExpenseModal({
     <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
       <div className="bg-white w-full max-w-lg max-h-[92dvh] rounded-t-3xl sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden pb-safe">
         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
-          <h2 className="font-bold text-slate-900">Add Expense or Hisab</h2>
+          <h2 className="font-bold text-slate-900">
+            {initialExpense ? 'Edit Expense or Hisab' : 'Add Expense or Hisab'}
+          </h2>
           <button onClick={onClose} className="p-1 text-slate-400 hover:text-slate-600 cursor-pointer">
             <X className="w-5 h-5" />
           </button>
@@ -503,7 +558,7 @@ export function AddExpenseModal({
               disabled={saving}
               className="flex-1 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold cursor-pointer disabled:opacity-60"
             >
-              {saving ? 'Saving...' : 'Save Entry'}
+              {saving ? 'Saving...' : initialExpense ? 'Save Changes' : 'Save Entry'}
             </button>
           </div>
         </form>

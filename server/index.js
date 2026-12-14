@@ -654,88 +654,122 @@ export async function createApp(customDb = null) {
     })
   );
 
+  async function buildValidatedExpense(uid, body) {
+    const title = String(body?.title || '').trim();
+    const amountPaise = toPaise(body || {});
+    const category = String(body?.category || 'Food & Drinks').trim() || 'Food & Drinks';
+    const expenseType = ['personal', 'shared', 'iou'].includes(body?.expense_type)
+      ? body.expense_type
+      : 'shared';
+    const splitMode = ['equal', 'exact', 'percent', 'iou'].includes(body?.split_mode)
+      ? body.split_mode
+      : 'equal';
+    const paidBy = Number(body?.paid_by || uid);
+    const groupId = body?.group_id ? Number(body.group_id) : null;
+    const expenseDate = body?.expense_date
+      ? new Date(body.expense_date).toISOString()
+      : new Date().toISOString();
+    const notes = String(body?.notes || '').trim();
+
+    if (title.length < 1) return { status: 400, error: 'Title / description is required' };
+    if (amountPaise <= 0) return { status: 400, error: 'Amount must be greater than ₹0' };
+
+    if (groupId) {
+      const mem = await db.get(
+        `SELECT 1 FROM group_members WHERE group_id = ? AND user_id = ?`,
+        [groupId, uid]
+      );
+      if (!mem) return { status: 403, error: 'You are not a member of that group' };
+    }
+
+    let computedSplits = [];
+    try {
+      if (expenseType === 'personal') {
+        computedSplits = [{ user_id: uid, share_paise: amountPaise }];
+      } else if (expenseType === 'iou') {
+        const borrowerId = Number(body?.borrower_id);
+        if (!borrowerId || borrowerId === paidBy) {
+          return { status: 400, error: 'Payer and receiver must be two different people' };
+        }
+        computedSplits = [{ user_id: borrowerId, share_paise: amountPaise }];
+      } else if (splitMode === 'equal') {
+        const participantIds = Array.isArray(body?.participant_ids)
+          ? Array.from(new Set(body.participant_ids.map(Number).filter(Boolean)))
+          : [];
+        if (participantIds.length === 0) {
+          return { status: 400, error: 'Select at least one person to split with' };
+        }
+        computedSplits = splitEquallyPaise(amountPaise, participantIds, paidBy);
+      } else if (splitMode === 'exact') {
+        const rawSplits = Array.isArray(body?.splits) ? body.splits : [];
+        computedSplits = rawSplits.map((s) => ({
+          user_id: Number(s.user_id),
+          share_paise:
+            Number.isInteger(s.share_paise) && s.share_paise >= 0
+              ? s.share_paise
+              : Math.round(Number(s.share_rupees || 0) * 100),
+        }));
+        const sum = computedSplits.reduce((acc, s) => acc + s.share_paise, 0);
+        if (sum !== amountPaise) {
+          return {
+            status: 400,
+            error: `Split amounts (₹${(sum / 100).toFixed(2)}) must equal total bill (₹${(amountPaise / 100).toFixed(2)})`,
+          };
+        }
+      } else if (splitMode === 'percent') {
+        const rawSplits = Array.isArray(body?.splits) ? body.splits : [];
+        computedSplits = splitByPercentPaise(
+          amountPaise,
+          rawSplits.map((s) => ({ user_id: Number(s.user_id), percent: Number(s.percent) }))
+        );
+      }
+    } catch (err) {
+      return { status: 400, error: err.message || 'Invalid split values' };
+    }
+
+    const finalPaidBy = expenseType === 'personal' ? uid : paidBy;
+    const viewerInvolved =
+      finalPaidBy === uid || computedSplits.some((s) => s.user_id === uid) || Boolean(groupId);
+    if (!viewerInvolved) {
+      return { status: 400, error: 'You must be involved in the expense or a group member' };
+    }
+
+    return {
+      data: {
+        title,
+        amountPaise,
+        category,
+        expenseType,
+        splitMode: expenseType === 'iou' ? 'iou' : splitMode,
+        finalPaidBy,
+        groupId,
+        expenseDate,
+        notes,
+        computedSplits,
+      },
+    };
+  }
+
   app.post(
     '/api/expenses',
     requireAuth,
     ah(async (req, res) => {
       const uid = req.user.id;
-      const title = String(req.body?.title || '').trim();
-      const amountPaise = toPaise(req.body || {});
-      const category = String(req.body?.category || 'Food & Drinks').trim() || 'Food & Drinks';
-      const expenseType = ['personal', 'shared', 'iou'].includes(req.body?.expense_type)
-        ? req.body.expense_type
-        : 'shared';
-      const splitMode = ['equal', 'exact', 'percent', 'iou'].includes(req.body?.split_mode)
-        ? req.body.split_mode
-        : 'equal';
-      const paidBy = Number(req.body?.paid_by || uid);
-      const groupId = req.body?.group_id ? Number(req.body.group_id) : null;
-      const expenseDate = req.body?.expense_date
-        ? new Date(req.body.expense_date).toISOString()
-        : new Date().toISOString();
-      const notes = String(req.body?.notes || '').trim();
+      const result = await buildValidatedExpense(uid, req.body);
+      if (result.error) return res.status(result.status).json({ error: result.error });
 
-      if (title.length < 1) return res.status(400).json({ error: 'Title / description is required' });
-      if (amountPaise <= 0) return res.status(400).json({ error: 'Amount must be greater than ₹0' });
-
-      if (groupId) {
-        const mem = await db.get(
-          `SELECT 1 FROM group_members WHERE group_id = ? AND user_id = ?`,
-          [groupId, uid]
-        );
-        if (!mem) return res.status(403).json({ error: 'You are not a member of that group' });
-      }
-
-      let computedSplits = [];
-      try {
-        if (expenseType === 'personal') {
-          computedSplits = [{ user_id: uid, share_paise: amountPaise }];
-        } else if (expenseType === 'iou') {
-          const borrowerId = Number(req.body?.borrower_id);
-          if (!borrowerId || borrowerId === paidBy) {
-            return res.status(400).json({ error: 'Payer and receiver must be two different people' });
-          }
-          computedSplits = [{ user_id: borrowerId, share_paise: amountPaise }];
-        } else if (splitMode === 'equal') {
-          const participantIds = Array.isArray(req.body?.participant_ids)
-            ? Array.from(new Set(req.body.participant_ids.map(Number).filter(Boolean)))
-            : [];
-          if (participantIds.length === 0) {
-            return res.status(400).json({ error: 'Select at least one person to split with' });
-          }
-          computedSplits = splitEquallyPaise(amountPaise, participantIds, paidBy);
-        } else if (splitMode === 'exact') {
-          const rawSplits = Array.isArray(req.body?.splits) ? req.body.splits : [];
-          computedSplits = rawSplits.map((s) => ({
-            user_id: Number(s.user_id),
-            share_paise:
-              Number.isInteger(s.share_paise) && s.share_paise >= 0
-                ? s.share_paise
-                : Math.round(Number(s.share_rupees || 0) * 100),
-          }));
-          const sum = computedSplits.reduce((acc, s) => acc + s.share_paise, 0);
-          if (sum !== amountPaise) {
-            return res.status(400).json({
-              error: `Split amounts (₹${(sum / 100).toFixed(2)}) must equal total bill (₹${(amountPaise / 100).toFixed(2)})`,
-            });
-          }
-        } else if (splitMode === 'percent') {
-          const rawSplits = Array.isArray(req.body?.splits) ? req.body.splits : [];
-          computedSplits = splitByPercentPaise(
-            amountPaise,
-            rawSplits.map((s) => ({ user_id: Number(s.user_id), percent: Number(s.percent) }))
-          );
-        }
-      } catch (err) {
-        return res.status(400).json({ error: err.message || 'Invalid split values' });
-      }
-
-      const finalPaidBy = expenseType === 'personal' ? uid : paidBy;
-      const viewerInvolved =
-        finalPaidBy === uid || computedSplits.some((s) => s.user_id === uid) || Boolean(groupId);
-      if (!viewerInvolved) {
-        return res.status(400).json({ error: 'You must be involved in the expense or a group member' });
-      }
+      const {
+        title,
+        amountPaise,
+        category,
+        expenseType,
+        splitMode,
+        finalPaidBy,
+        groupId,
+        expenseDate,
+        notes,
+        computedSplits,
+      } = result.data;
 
       const now = new Date().toISOString();
       const expenseId = await db.tx(async (tx) => {
@@ -747,7 +781,7 @@ export async function createApp(customDb = null) {
             amountPaise,
             category,
             expenseType,
-            expenseType === 'iou' ? 'iou' : splitMode,
+            splitMode,
             finalPaidBy,
             groupId,
             expenseDate,
@@ -767,6 +801,65 @@ export async function createApp(customDb = null) {
       });
 
       res.status(201).json({ id: expenseId });
+    })
+  );
+
+  app.put(
+    '/api/expenses/:id',
+    requireAuth,
+    ah(async (req, res) => {
+      const uid = req.user.id;
+      const expenseId = Number(req.params.id);
+      const exp = await db.get(`SELECT * FROM expenses WHERE id = ?`, [expenseId]);
+      if (!exp) return res.status(404).json({ error: 'Expense not found' });
+      if (Number(exp.created_by) !== uid && Number(exp.paid_by) !== uid) {
+        return res.status(403).json({ error: 'Only the creator or payer can edit this expense' });
+      }
+
+      const result = await buildValidatedExpense(uid, req.body);
+      if (result.error) return res.status(result.status).json({ error: result.error });
+
+      const {
+        title,
+        amountPaise,
+        category,
+        expenseType,
+        splitMode,
+        finalPaidBy,
+        groupId,
+        expenseDate,
+        notes,
+        computedSplits,
+      } = result.data;
+
+      await db.tx(async (tx) => {
+        await tx.run(
+          `UPDATE expenses
+           SET title = ?, amount_paise = ?, category = ?, expense_type = ?, split_mode = ?, paid_by = ?, group_id = ?, expense_date = ?, notes = ?
+           WHERE id = ?`,
+          [
+            title,
+            amountPaise,
+            category,
+            expenseType,
+            splitMode,
+            finalPaidBy,
+            groupId,
+            expenseDate,
+            notes,
+            expenseId,
+          ]
+        );
+        await tx.run(`DELETE FROM expense_splits WHERE expense_id = ?`, [expenseId]);
+        for (const sp of computedSplits) {
+          await tx.run(
+            `INSERT INTO expense_splits (expense_id, user_id, share_paise) VALUES (?, ?, ?)`,
+            [expenseId, sp.user_id, sp.share_paise]
+          );
+        }
+      });
+
+      res.json({ id: expenseId });
     })
   );
 

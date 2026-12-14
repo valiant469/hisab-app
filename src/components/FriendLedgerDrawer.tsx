@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { X, Copy, Check, Clock, Trash2, CheckCircle2, Share2, ExternalLink } from 'lucide-react';
+import { X, Copy, Check, Clock, Trash2, CheckCircle2, Share2, ExternalLink, Pencil } from 'lucide-react';
 import { api } from '../api';
 import type { FriendLedger, User } from '../types';
 import {
@@ -15,12 +15,14 @@ export function FriendLedgerDrawer({
   friendId,
   onClose,
   onOpenSettle,
+  onEditExpense,
   onChanged,
 }: {
   me: User;
   friendId: number;
   onClose: () => void;
   onOpenSettle: (friend: User, netPaise: number) => void;
+  onEditExpense: (expenseId: number) => void;
   onChanged: () => void;
 }) {
   const [ledger, setLedger] = useState<FriendLedger | null>(null);
@@ -219,13 +221,24 @@ export function FriendLedgerDrawer({
                         </p>
                       </div>
                       {item.can_delete && (
-                        <button
-                          onClick={() => handleDelete(item.kind, item.id)}
-                          title="Delete entry"
-                          className="p-1.5 text-slate-300 hover:text-rose-600 cursor-pointer"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                        <div className="flex items-center gap-0.5">
+                          {item.kind === 'expense' && (
+                            <button
+                              onClick={() => onEditExpense(item.id)}
+                              title="Edit expense"
+                              className="p-1.5 text-slate-300 hover:text-teal-700 cursor-pointer"
+                            >
+                              <Pencil className="w-4 h-4" />
+                            </button>
+                          )}
+                          <button
+                            onClick={() => handleDelete(item.kind, item.id)}
+                            title="Delete entry"
+                            className="p-1.5 text-slate-300 hover:text-rose-600 cursor-pointer"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
                       )}
                     </div>
                   </div>

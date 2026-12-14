@@ -7,6 +7,7 @@ import {
   IndianRupee,
   LayoutDashboard,
   LogOut,
+  Pencil,
   Plus,
   RefreshCw,
   Search,
@@ -48,6 +49,7 @@ export default function App() {
 
   // Modals & Drawers
   const [showAddModal, setShowAddModal] = useState(false);
+  const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
   const [addDefaultGroupId, setAddDefaultGroupId] = useState<number | null>(null);
   const [activeFriendId, setActiveFriendId] = useState<number | null>(null);
   const [activeGroupId, setActiveGroupId] = useState<number | null>(null);
@@ -1369,13 +1371,26 @@ export default function App() {
                           )}
                         </div>
                         {exp.can_delete && (
-                          <button
-                            onClick={() => handleDeleteExpense(exp.id)}
-                            className="p-1.5 text-slate-300 hover:text-rose-600 cursor-pointer"
-                            title="Delete expense"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
+                          <div className="flex items-center gap-0.5">
+                            <button
+                              onClick={() => {
+                                setEditingExpense(exp);
+                                setAddDefaultGroupId(null);
+                                setShowAddModal(true);
+                              }}
+                              className="p-1.5 text-slate-300 hover:text-teal-700 cursor-pointer"
+                              title="Edit expense"
+                            >
+                              <Pencil className="w-4 h-4" />
+                            </button>
+                            <button
+                              onClick={() => handleDeleteExpense(exp.id)}
+                              className="p-1.5 text-slate-300 hover:text-rose-600 cursor-pointer"
+                              title="Delete expense"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
                         )}
                       </div>
                     </div>
@@ -1454,9 +1469,14 @@ export default function App() {
           friends={friends}
           groups={groups}
           defaultGroupId={addDefaultGroupId}
-          onClose={() => setShowAddModal(false)}
+          initialExpense={editingExpense}
+          onClose={() => {
+            setShowAddModal(false);
+            setEditingExpense(null);
+          }}
           onSaved={() => {
             setShowAddModal(false);
+            setEditingExpense(null);
             loadAll();
           }}
           onFriendAdded={(f) => setFriends((prev) => [...prev, f])}
@@ -1469,6 +1489,13 @@ export default function App() {
           friendId={activeFriendId}
           onClose={() => setActiveFriendId(null)}
           onOpenSettle={(friend, netPaise) => setSettleTarget({ friend, netPaise })}
+          onEditExpense={(expenseId) => {
+            const target = expenses.find((e) => e.id === expenseId);
+            if (!target) return;
+            setActiveFriendId(null);
+            setEditingExpense(target);
+            setShowAddModal(true);
+          }}
           onChanged={loadAll}
         />
       )}
@@ -1481,7 +1508,15 @@ export default function App() {
           onClose={() => setActiveGroupId(null)}
           onAddGroupExpense={(gid) => {
             setActiveGroupId(null);
+            setEditingExpense(null);
             setAddDefaultGroupId(gid);
+            setShowAddModal(true);
+          }}
+          onEditExpense={(expenseId) => {
+            const target = expenses.find((e) => e.id === expenseId);
+            if (!target) return;
+            setActiveGroupId(null);
+            setEditingExpense(target);
             setShowAddModal(true);
           }}
           onChanged={loadAll}

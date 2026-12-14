@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { X, Copy, Check, ArrowRight, Plus, UserPlus } from 'lucide-react';
+import { X, Copy, Check, ArrowRight, Plus, UserPlus, Pencil } from 'lucide-react';
 import { api } from '../api';
 import type { Friend, GroupDetail, User } from '../types';
 import { formatRelativeDate, formatRupees } from '../utils/format';
@@ -11,6 +11,7 @@ export function GroupDetailModal({
   friends,
   onClose,
   onAddGroupExpense,
+  onEditExpense,
   onChanged,
 }: {
   me: User;
@@ -18,6 +19,7 @@ export function GroupDetailModal({
   friends: Friend[];
   onClose: () => void;
   onAddGroupExpense: (groupId: number) => void;
+  onEditExpense: (expenseId: number) => void;
   onChanged: () => void;
 }) {
   const [detail, setDetail] = useState<GroupDetail | null>(null);
@@ -247,9 +249,20 @@ export function GroupDetailModal({
                           {e.paid_by === me.id ? 'You' : e.paid_by_name}
                         </p>
                       </div>
-                      <span className="text-sm font-bold text-slate-900">
-                        {formatRupees(e.amount_paise)}
-                      </span>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="text-sm font-bold text-slate-900">
+                          {formatRupees(e.amount_paise)}
+                        </span>
+                        {e.paid_by === me.id && (
+                          <button
+                            onClick={() => onEditExpense(e.id)}
+                            title="Edit expense"
+                            className="p-1 text-slate-300 hover:text-teal-700 cursor-pointer"
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
                     </div>
                   ))}
                 </div>
