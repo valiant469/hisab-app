@@ -240,9 +240,9 @@ export default function App() {
   const friendsIOwe = friends.filter((f) => f.net_paise < 0);
 
   return (
-    <div className="h-[100dvh] md:min-h-screen md:h-auto w-full max-w-full overflow-hidden md:overflow-visible flex flex-col md:flex-row bg-slate-50">
+    <div className="h-[100dvh] md:min-h-screen md:h-auto w-full max-w-full overflow-hidden md:overflow-visible flex flex-col md:flex-row bg-aurora-mesh">
       {/* Desktop Sidebar */}
-      <aside className="hidden md:flex md:w-64 md:flex-col bg-white border-r border-slate-200 p-4 justify-between shrink-0">
+      <aside className="hidden md:flex md:w-64 md:flex-col glass-bar border-r p-4 justify-between shrink-0">
         <div>
           <div className="flex items-center gap-2.5 px-2 py-2 mb-6">
             <div className="h-9 w-9 rounded-xl bg-teal-700 text-white flex items-center justify-center font-bold">
@@ -329,7 +329,7 @@ export default function App() {
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden md:overflow-visible">
         {/* Top Mobile/Desktop Bar */}
-        <header className="bg-white border-b border-slate-200 px-3 sm:px-6 py-2.5 sm:py-3 pt-safe flex items-center justify-between shrink-0 z-20">
+        <header className="glass-bar border-b px-3 sm:px-6 py-2.5 sm:py-3 pt-safe flex items-center justify-between shrink-0 z-20">
           <div className="flex items-center gap-2 md:hidden min-w-0">
             <div className="h-7 w-7 rounded-lg bg-teal-700 text-white flex items-center justify-center shrink-0">
               <IndianRupee className="w-4 h-4" />
@@ -373,7 +373,7 @@ export default function App() {
               {/* Mobile Fit-to-Screen Dashboard (zero outer page scroll) */}
               <div className="md:hidden flex-1 min-h-0 flex flex-col gap-2.5">
                 {/* Compact Hero Balance Card */}
-                <div className="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-2xs shrink-0 space-y-2.5">
+                <div className="glass-card rounded-2xl p-3.5 shadow-2xs shrink-0 space-y-2.5">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
@@ -419,7 +419,7 @@ export default function App() {
                   </div>
                 </div>
 
-                <div className="flex-1 min-h-0 flex flex-col bg-white border border-slate-200 rounded-2xl overflow-hidden">
+                <div className="flex-1 min-h-0 flex flex-col glass-card rounded-2xl overflow-hidden">
                   <div className="grid grid-cols-3 bg-slate-100 p-1 m-2 rounded-xl shrink-0">
                     {(
                       [
@@ -621,7 +621,7 @@ export default function App() {
               <div className="hidden md:block space-y-6">
               {/* KPI Cards */}
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs">
+                <div className="glass-card rounded-2xl p-4 shadow-2xs">
                   <div className="flex items-center justify-between text-xs font-semibold text-emerald-700 mb-1">
                     <span>You Will Get</span>
                     <ArrowDownLeft className="w-4 h-4" />
@@ -634,7 +634,7 @@ export default function App() {
                   </p>
                 </div>
 
-                <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs">
+                <div className="glass-card rounded-2xl p-4 shadow-2xs">
                   <div className="flex items-center justify-between text-xs font-semibold text-rose-600 mb-1">
                     <span>You Need to Pay</span>
                     <ArrowUpRight className="w-4 h-4" />
@@ -647,7 +647,7 @@ export default function App() {
                   </p>
                 </div>
 
-                <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs">
+                <div className="glass-card rounded-2xl p-4 shadow-2xs">
                   <div className="flex items-center justify-between text-xs font-semibold text-slate-600 mb-1">
                     <span>Net Position</span>
                     <IndianRupee className="w-4 h-4 text-teal-700" />
@@ -662,7 +662,7 @@ export default function App() {
                   <p className="text-[11px] text-slate-500 mt-1">Overall give/take balance</p>
                 </div>
 
-                <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs">
+                <div className="glass-card rounded-2xl p-4 shadow-2xs">
                   <div className="flex items-center justify-between text-xs font-semibold text-slate-600 mb-1">
                     <span>My Spend ({dashboard.month_label.split(' ')[0]})</span>
                     <Wallet className="w-4 h-4 text-indigo-600" />
@@ -714,7 +714,7 @@ export default function App() {
 
               {/* Give & Take Split Columns */}
               <div className="grid md:grid-cols-2 gap-4">
-                <div className="bg-white border border-slate-200 rounded-2xl p-4">
+                <div className="glass-card rounded-2xl p-4">
                   <h3 className="font-bold text-sm text-slate-900 mb-3 flex items-center justify-between">
                     <span>Friends Who Owe You</span>
                     <span className="text-xs font-semibold text-emerald-700">
@@ -759,7 +759,7 @@ export default function App() {
                   )}
                 </div>
 
-                <div className="bg-white border border-slate-200 rounded-2xl p-4">
+                <div className="glass-card rounded-2xl p-4">
                   <h3 className="font-bold text-sm text-slate-900 mb-3 flex items-center justify-between">
                     <span>Friends You Need to Pay</span>
                     <span className="text-xs font-semibold text-rose-600">
@@ -807,7 +807,7 @@ export default function App() {
 
               {/* Recent Activity + Category Breakdown */}
               <div className="grid lg:grid-cols-3 gap-4">
-                <div className="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-4">
+                <div className="lg:col-span-2 glass-card rounded-2xl p-4">
                   <div className="flex items-center justify-between mb-3">
                     <h3 className="font-bold text-sm text-slate-900">Recent Activity</h3>
                     <button
@@ -858,7 +858,7 @@ export default function App() {
                   )}
                 </div>
 
-                <div className="bg-white border border-slate-200 rounded-2xl p-4">
+                <div className="glass-card rounded-2xl p-4">
                   <h3 className="font-bold text-sm text-slate-900 mb-3">
                     {dashboard.month_label} Breakdown
                   </h3>
@@ -934,7 +934,7 @@ export default function App() {
                   onSubmit={handleAddRegisteredFriend}
                   className={`${
                     mobileFriendForm === 'reg' ? 'block' : 'hidden'
-                  } md:block bg-white border border-slate-200 rounded-2xl p-3.5 sm:p-4 space-y-2.5`}
+                  } md:block glass-card rounded-2xl p-3.5 sm:p-4 space-y-2.5`}
                 >
                   <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
                     <UserPlus className="w-4 h-4 text-teal-700" />
@@ -965,7 +965,7 @@ export default function App() {
                   onSubmit={handleAddGuestFriend}
                   className={`${
                     mobileFriendForm === 'guest' ? 'block' : 'hidden'
-                  } md:block bg-white border border-slate-200 rounded-2xl p-3.5 sm:p-4 space-y-2.5`}
+                  } md:block glass-card rounded-2xl p-3.5 sm:p-4 space-y-2.5`}
                 >
                   <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
                     <Users className="w-4 h-4 text-slate-700" />
@@ -1005,7 +1005,7 @@ export default function App() {
                 </div>
               )}
 
-              <div className="flex-1 min-h-0 flex flex-col bg-white border border-slate-200 rounded-2xl overflow-hidden">
+              <div className="flex-1 min-h-0 flex flex-col glass-card rounded-2xl overflow-hidden">
                 <div className="px-4 py-2.5 sm:py-3 border-b border-slate-100 font-bold text-sm text-slate-900 shrink-0">
                   All Friends ({friends.length})
                 </div>
@@ -1129,7 +1129,7 @@ export default function App() {
                   onSubmit={handleCreateGroup}
                   className={`${
                     mobileGroupForm === 'create' ? 'block' : 'hidden'
-                  } md:block bg-white border border-slate-200 rounded-2xl p-3.5 sm:p-4 space-y-2.5`}
+                  } md:block glass-card rounded-2xl p-3.5 sm:p-4 space-y-2.5`}
                 >
                   <h3 className="font-bold text-sm text-slate-900">Create a Hangout / Trip Group</h3>
                   <input
@@ -1187,7 +1187,7 @@ export default function App() {
                   onSubmit={handleJoinGroup}
                   className={`${
                     mobileGroupForm === 'join' ? 'flex' : 'hidden'
-                  } md:flex bg-white border border-slate-200 rounded-2xl p-3.5 sm:p-4 flex-col justify-between space-y-3`}
+                  } md:flex glass-card rounded-2xl p-3.5 sm:p-4 flex-col justify-between space-y-3`}
                 >
                   <div className="space-y-2">
                     <h3 className="font-bold text-sm text-slate-900">Join a Friend’s Group</h3>
@@ -1280,7 +1280,7 @@ export default function App() {
           {/* ---------------- ACTIVITY & ANALYTICS TAB ---------------- */}
           {tab === 'activity' && (
             <div className="flex-1 min-h-0 flex flex-col gap-3 md:gap-4">
-              <div className="bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 space-y-2 sm:space-y-0 sm:flex sm:flex-wrap sm:items-center sm:gap-3 shrink-0">
+              <div className="glass-card rounded-2xl p-3 sm:p-4 space-y-2 sm:space-y-0 sm:flex sm:flex-wrap sm:items-center sm:gap-3 shrink-0">
                 <div className="relative flex-1 min-w-0 sm:min-w-[180px]">
                   <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
@@ -1324,7 +1324,7 @@ export default function App() {
                 </a>
               </div>
 
-              <div className="flex-1 min-h-0 overflow-y-auto bg-white border border-slate-200 rounded-2xl divide-y divide-slate-100">
+              <div className="flex-1 min-h-0 overflow-y-auto glass-card rounded-2xl divide-y divide-slate-100">
                 {expenses.length === 0 ? (
                   <p className="p-8 text-center text-sm text-slate-400">
                     No matching expenses found.
@@ -1403,7 +1403,7 @@ export default function App() {
       </div>
 
       {/* Mobile Bottom Nav with Center + Add */}
-      <nav className="md:hidden shrink-0 bg-white border-t border-slate-200 grid grid-cols-5 items-center z-30 pb-safe">
+      <nav className="md:hidden shrink-0 glass-bar border-t grid grid-cols-5 items-center z-30 pb-safe">
         {(
           [
             { id: 'dashboard', label: 'Home', icon: LayoutDashboard },
@@ -1433,7 +1433,7 @@ export default function App() {
               setShowAddModal(true);
             }}
             aria-label="Add Expense"
-            className="h-10 w-12 rounded-2xl bg-teal-700 hover:bg-teal-800 active:scale-95 text-white flex items-center justify-center shadow-md cursor-pointer transition"
+            className="h-10 w-12 rounded-2xl bg-gradient-to-tr from-teal-700 to-emerald-500 hover:from-teal-800 hover:to-emerald-600 active:scale-95 text-white flex items-center justify-center shadow-lg shadow-teal-700/25 cursor-pointer transition"
           >
             <Plus className="w-5 h-5" />
           </button>
@@ -1538,10 +1538,10 @@ export default function App() {
       )}
 
       {showProfileModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div className="fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
           <form
             onSubmit={handleSaveProfile}
-            className="bg-white w-full max-w-sm rounded-t-3xl sm:rounded-2xl p-5 space-y-4 shadow-xl pb-safe"
+            className="glass-modal w-full max-w-sm rounded-t-3xl sm:rounded-2xl p-5 space-y-4 pb-safe"
           >
             <h3 className="font-bold text-slate-900">Profile & UPI Settings</h3>
             <div>
@@ -1595,11 +1595,11 @@ export default function App() {
 
       {showAccountMenu && (
         <div
-          className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+          className="fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
           onClick={() => setShowAccountMenu(false)}
         >
           <div
-            className="bg-white w-full max-w-sm rounded-t-3xl sm:rounded-2xl p-5 space-y-3 shadow-2xl pb-safe"
+            className="glass-modal w-full max-w-sm rounded-t-3xl sm:rounded-2xl p-5 space-y-3 pb-safe"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-3 pb-3 border-b border-slate-100">

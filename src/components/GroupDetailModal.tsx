@@ -67,8 +67,8 @@ export function GroupDetailModal({
     : [];
 
   return (
-    <div className="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div className="bg-white w-full max-w-2xl max-h-[92dvh] rounded-t-3xl sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden pb-safe">
+    <div className="fixed inset-0 z-40 bg-slate-900/35 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div className="glass-modal w-full max-w-2xl max-h-[92dvh] rounded-t-3xl sm:rounded-2xl flex flex-col overflow-hidden pb-safe">
         <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
           <div>
             <h2 className="font-bold text-slate-900 text-lg">

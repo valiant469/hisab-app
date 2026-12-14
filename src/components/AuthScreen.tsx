@@ -30,8 +30,8 @@ export function AuthScreen({ onSuccess }: { onSuccess: (user: User) => void }) {
   }
 
   return (
-    <div className="h-[100dvh] md:min-h-screen md:h-auto bg-gradient-to-br from-teal-900 via-teal-800 to-slate-900 flex items-center justify-center p-3 sm:p-4 overflow-hidden md:overflow-y-auto pt-safe pb-safe">
-      <div className="w-full max-w-4xl max-h-full grid md:grid-cols-2 bg-white rounded-2xl shadow-2xl overflow-hidden">
+    <div className="h-[100dvh] md:min-h-screen md:h-auto bg-aurora-mesh flex items-center justify-center p-3 sm:p-4 overflow-hidden md:overflow-y-auto pt-safe pb-safe">
+      <div className="w-full max-w-4xl max-h-full grid md:grid-cols-2 glass-modal rounded-2xl overflow-hidden">
         {/* Desktop left panel */}
         <div className="hidden md:flex bg-teal-700 text-white p-8 flex-col justify-center">
           <div className="inline-flex items-center gap-2 bg-white/15 px-3 py-1.5 rounded-full text-sm font-medium mb-6 w-fit">

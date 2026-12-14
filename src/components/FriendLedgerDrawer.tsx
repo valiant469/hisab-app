@@ -76,8 +76,8 @@ export function FriendLedgerDrawer({
       : null;
 
   return (
-    <div className="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs flex justify-end">
-      <div className="bg-white w-full max-w-lg h-full flex flex-col shadow-2xl pt-safe pb-safe">
+    <div className="fixed inset-0 z-40 bg-slate-900/35 backdrop-blur-sm flex justify-end">
+      <div className="glass-modal w-full max-w-lg h-full flex flex-col pt-safe pb-safe">
         <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
           {ledger ? (
             <div className="flex items-center gap-3">
