@@ -329,12 +329,11 @@ export default function App() {
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden md:overflow-visible">
         {/* Top Mobile/Desktop Bar */}
-        <header className="glass-bar border-b px-3 sm:px-6 py-2.5 sm:py-3 pt-safe flex items-center justify-between shrink-0 z-20">
+        <header className="bg-transparent md:glass-bar md:border-b px-4 sm:px-6 pt-3 pb-1.5 sm:py-3 pt-safe flex items-center justify-between shrink-0 z-20">
           <div className="flex items-center gap-2 md:hidden min-w-0">
-            <div className="h-7 w-7 rounded-lg bg-teal-700 text-white flex items-center justify-center shrink-0">
-              <IndianRupee className="w-4 h-4" />
-            </div>
-            <span className="font-bold text-sm text-slate-900 truncate">Hisab ₹</span>
+            <span className="font-extrabold text-xl tracking-tight text-slate-900 truncate">
+              Hisab ₹
+            </span>
           </div>
           <h2 className="hidden md:block font-bold text-slate-900 capitalize">
             {tab === 'dashboard'
@@ -346,18 +345,18 @@ export default function App() {
                   : 'All Transactions & Spending'}
           </h2>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2.5 shrink-0">
             <button
               onClick={loadAll}
               title="Sync latest multi-user updates"
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full glass-card text-xs font-semibold text-slate-700 hover:bg-white/80 cursor-pointer transition"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin text-teal-700' : ''}`} />
               <span>Sync</span>
             </button>
             <button
               onClick={() => setShowAccountMenu(true)}
-              className="md:hidden rounded-full cursor-pointer ring-2 ring-transparent hover:ring-teal-200 transition"
+              className="md:hidden rounded-full cursor-pointer ring-2 ring-white/80 shadow-xs hover:ring-teal-200 transition"
               title="Account & Mobile Settings"
               aria-label="Account & Mobile Settings"
             >
@@ -366,254 +365,257 @@ export default function App() {
           </div>
         </header>
 
-        <main className="flex-1 min-h-0 flex flex-col overflow-hidden md:overflow-visible p-3 sm:p-6 max-w-6xl w-full mx-auto gap-3 md:gap-6">
+        <main className="flex-1 min-h-0 flex flex-col overflow-hidden md:overflow-visible px-4 pb-2 pt-2 sm:p-6 max-w-6xl w-full mx-auto gap-3 md:gap-6">
           {/* ---------------- DASHBOARD TAB ---------------- */}
           {tab === 'dashboard' && dashboard && (
             <>
-              {/* Mobile Fit-to-Screen Dashboard (zero outer page scroll) */}
-              <div className="md:hidden flex-1 min-h-0 flex flex-col gap-2.5">
-                {/* Compact Hero Balance Card */}
-                <div className="glass-card rounded-2xl p-3.5 shadow-2xs shrink-0 space-y-2.5">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                        Net Balance
-                      </p>
+              {/* Mobile Fit-to-Screen Dashboard (floating glass cards over aurora mesh) */}
+              <div className="md:hidden flex-1 min-h-0 flex flex-col gap-3">
+                {/* Hero Balance Card */}
+                <div className="glass-card rounded-3xl p-4 shrink-0 space-y-3">
+                  <div>
+                    <p className="text-xs font-medium text-slate-600 flex items-center gap-1.5 mb-0.5">
+                      <Wallet className="w-3.5 h-3.5 text-slate-500" />
+                      <span>Net Balance</span>
+                    </p>
+                    <div className="flex items-center gap-2">
                       <p
-                        className={`text-2xl font-bold tracking-tight truncate ${
-                          dashboard.net_paise >= 0 ? 'text-teal-700' : 'text-rose-600'
+                        className={`text-3xl font-extrabold tracking-tight truncate ${
+                          dashboard.net_paise >= 0 ? 'text-teal-800' : 'text-rose-600'
                         }`}
                       >
                         {formatRupees(dashboard.net_paise, true)}
                       </p>
+                      <span
+                        className={`text-xs ${
+                          dashboard.net_paise >= 0 ? 'text-emerald-600' : 'text-rose-500'
+                        }`}
+                      >
+                        {dashboard.net_paise >= 0 ? '▲' : '▼'}
+                      </span>
                     </div>
-                    <div className="text-right shrink-0">
-                      <p className="text-[11px] font-semibold text-slate-400">
-                        {dashboard.month_label.split(' ')[0]} Spend
-                      </p>
-                      <p className="text-base font-bold text-slate-900">
+                    <p className="text-xs font-medium text-slate-600 mt-1">
+                      {dashboard.month_label.split(' ')[0]} Spend{' '}
+                      <span className="font-bold text-slate-900">
                         {formatRupees(dashboard.my_month_spend_paise)}
-                      </p>
-                    </div>
+                      </span>
+                    </p>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
-                    <div className="flex items-center justify-between bg-emerald-50/70 rounded-xl px-2.5 py-1.5">
-                      <span className="text-[11px] font-semibold text-emerald-800 flex items-center gap-1">
-                        <ArrowDownLeft className="w-3.5 h-3.5" />
-                        To Get
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <div className="flex items-center justify-center gap-1.5 bg-emerald-500/12 border border-emerald-500/20 rounded-xl px-2.5 py-2">
+                      <span className="h-4 w-4 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                        <ArrowUpRight className="w-2.5 h-2.5" />
                       </span>
-                      <span className="text-xs font-bold text-emerald-700">
-                        {formatRupees(dashboard.to_receive_paise)}
+                      <span className="text-xs font-bold text-emerald-800 truncate">
+                        To Get {formatRupees(dashboard.to_receive_paise)}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between bg-rose-50/70 rounded-xl px-2.5 py-1.5">
-                      <span className="text-[11px] font-semibold text-rose-800 flex items-center gap-1">
-                        <ArrowUpRight className="w-3.5 h-3.5" />
-                        To Pay
+                    <div className="flex items-center justify-center gap-1.5 bg-rose-500/12 border border-rose-500/20 rounded-xl px-2.5 py-2">
+                      <span className="h-4 w-4 rounded-full bg-rose-500 text-white flex items-center justify-center shrink-0">
+                        <ArrowDownLeft className="w-2.5 h-2.5" />
                       </span>
-                      <span className="text-xs font-bold text-rose-600">
-                        {formatRupees(dashboard.to_pay_paise)}
+                      <span className="text-xs font-bold text-rose-700 truncate">
+                        To Pay {formatRupees(dashboard.to_pay_paise)}
                       </span>
                     </div>
                   </div>
                 </div>
 
-                <div className="flex-1 min-h-0 flex flex-col glass-card rounded-2xl overflow-hidden">
-                  <div className="grid grid-cols-3 bg-slate-100 p-1 m-2 rounded-xl shrink-0">
-                    {(
-                      [
-                        { id: 'ledger', label: 'Give & Take' },
-                        { id: 'recent', label: 'Recent' },
-                        { id: 'spending', label: 'Spending' },
-                      ] as const
-                    ).map((st) => (
-                      <button
-                        key={st.id}
-                        onClick={() => setMobileDashTab(st.id)}
-                        className={`py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer ${
-                          mobileDashTab === st.id
-                            ? 'bg-white text-teal-800 shadow-2xs'
-                            : 'text-slate-600'
-                        }`}
-                      >
-                        {st.label}
-                      </button>
-                    ))}
-                  </div>
+                {/* Floating Segmented Tab Pill */}
+                <div className="grid grid-cols-3 glass-card p-1 rounded-full shrink-0">
+                  {(
+                    [
+                      { id: 'ledger', label: 'Give & Take' },
+                      { id: 'recent', label: 'Recent' },
+                      { id: 'spending', label: 'Spending' },
+                    ] as const
+                  ).map((st) => (
+                    <button
+                      key={st.id}
+                      onClick={() => setMobileDashTab(st.id)}
+                      className={`py-1.5 text-xs font-semibold rounded-full transition cursor-pointer ${
+                        mobileDashTab === st.id
+                          ? 'bg-white text-slate-900 shadow-xs'
+                          : 'text-slate-600'
+                      }`}
+                    >
+                      {st.label}
+                    </button>
+                  ))}
+                </div>
 
-                  <div className="flex-1 min-h-0 overflow-y-auto px-3 pb-3 space-y-2">
-                    {mobileDashTab === 'ledger' && (
-                      <>
-                        {friendsWhoOweMe.length === 0 && friendsIOwe.length === 0 ? (
-                          <p className="text-xs text-slate-400 py-8 text-center">
+                {/* Floating Individual Cards List */}
+                <div className="flex-1 min-h-0 overflow-y-auto space-y-2.5 pr-0.5">
+                  {mobileDashTab === 'ledger' && (
+                    <>
+                      {friendsWhoOweMe.length === 0 && friendsIOwe.length === 0 ? (
+                        <div className="glass-card rounded-2xl p-6 text-center">
+                          <p className="text-xs font-medium text-slate-600">
                             All settled up with friends!
                           </p>
-                        ) : (
-                          <>
-                            {friendsWhoOweMe.map((f) => {
-                              const age = daysPending(f.pending_since);
-                              return (
-                                <div
-                                  key={f.id}
-                                  className="flex items-center justify-between p-2.5 rounded-xl border border-slate-100"
-                                >
-                                  <button
-                                    onClick={() => setActiveFriendId(f.id)}
-                                    className="flex items-center gap-2.5 text-left flex-1 min-w-0 cursor-pointer"
-                                  >
-                                    <Avatar name={f.name} color={f.avatar_color} size="sm" />
-                                    <div className="min-w-0">
-                                      <div className="flex items-center gap-1.5">
-                                        <p className="text-xs font-semibold text-slate-900 truncate">
-                                          {f.name}
-                                        </p>
-                                        {age >= 2 && (
-                                          <span className="text-[10px] font-semibold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded-full shrink-0">
-                                            {age}d
-                                          </span>
-                                        )}
-                                      </div>
-                                      <p className="text-[11px] text-emerald-700 font-medium">
-                                        Owes you {formatRupees(f.net_paise)}
-                                      </p>
-                                    </div>
-                                  </button>
-                                  <button
-                                    onClick={() => setSettleTarget({ friend: f, netPaise: f.net_paise })}
-                                    className="text-[11px] font-semibold bg-emerald-50 text-emerald-800 px-2.5 py-1.5 rounded-lg shrink-0 cursor-pointer"
-                                  >
-                                    Settle
-                                  </button>
-                                </div>
-                              );
-                            })}
-                            {friendsIOwe.map((f) => {
-                              const age = daysPending(f.pending_since);
-                              return (
-                                <div
-                                  key={f.id}
-                                  className="flex items-center justify-between p-2.5 rounded-xl border border-slate-100"
-                                >
-                                  <button
-                                    onClick={() => setActiveFriendId(f.id)}
-                                    className="flex items-center gap-2.5 text-left flex-1 min-w-0 cursor-pointer"
-                                  >
-                                    <Avatar name={f.name} color={f.avatar_color} size="sm" />
-                                    <div className="min-w-0">
-                                      <div className="flex items-center gap-1.5">
-                                        <p className="text-xs font-semibold text-slate-900 truncate">
-                                          {f.name}
-                                        </p>
-                                        {age >= 2 && (
-                                          <span className="text-[10px] font-semibold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded-full shrink-0">
-                                            {age}d
-                                          </span>
-                                        )}
-                                      </div>
-                                      <p className="text-[11px] text-rose-600 font-medium">
-                                        You owe {formatRupees(-f.net_paise)}
-                                      </p>
-                                    </div>
-                                  </button>
-                                  <button
-                                    onClick={() => setSettleTarget({ friend: f, netPaise: f.net_paise })}
-                                    className="text-[11px] font-semibold bg-rose-50 text-rose-700 px-2.5 py-1.5 rounded-lg shrink-0 cursor-pointer"
-                                  >
-                                    Pay
-                                  </button>
-                                </div>
-                              );
-                            })}
-                          </>
-                        )}
-                      </>
-                    )}
-
-                    {mobileDashTab === 'recent' && (
-                      <>
-                        {dashboard.recent_activity.length === 0 ? (
-                          <p className="text-xs text-slate-400 py-8 text-center">
-                            No activity yet. Tap + Add to log an expense.
+                          <p className="text-[11px] text-slate-400 mt-1">
+                            Tap the + button below to split a bill or log an IOU.
                           </p>
-                        ) : (
-                          dashboard.recent_activity.slice(0, 8).map((act) => (
-                            <div
-                              key={`${act.kind}-${act.id}`}
-                              className="py-2 border-b border-slate-100 last:border-0 flex items-center justify-between gap-2"
-                            >
-                              <div className="min-w-0">
-                                <p className="text-xs font-semibold text-slate-900 truncate">
-                                  {act.title}
-                                </p>
-                                <p className="text-[11px] text-slate-500 truncate">
-                                  {formatRelativeDate(act.date)} •{' '}
-                                  {act.kind === 'expense' && act.paid_by
-                                    ? act.paid_by.id === user.id
-                                      ? 'You paid'
-                                      : `${act.paid_by.name.split(' ')[0]} paid`
-                                    : act.category}
-                                </p>
+                        </div>
+                      ) : (
+                        <>
+                          {friendsWhoOweMe.map((f) => {
+                            const age = daysPending(f.pending_since);
+                            return (
+                              <div
+                                key={f.id}
+                                className="glass-card rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2"
+                              >
+                                <button
+                                  onClick={() => setActiveFriendId(f.id)}
+                                  className="flex items-center gap-3 text-left flex-1 min-w-0 cursor-pointer"
+                                >
+                                  <Avatar name={f.name} color={f.avatar_color} size="md" />
+                                  <div className="min-w-0">
+                                    <p className="text-sm font-bold text-slate-900 truncate">
+                                      {f.name}
+                                    </p>
+                                    <p className="text-xs text-emerald-700 font-medium">
+                                      Owes you {formatRupees(f.net_paise)}
+                                      {age >= 2 && (
+                                        <span className="text-slate-500 font-normal"> ({age}d)</span>
+                                      )}
+                                    </p>
+                                  </div>
+                                </button>
+                                <button
+                                  onClick={() => setSettleTarget({ friend: f, netPaise: f.net_paise })}
+                                  className="text-xs font-semibold bg-emerald-500/12 hover:bg-emerald-500/20 border border-emerald-500/20 text-emerald-800 px-3.5 py-1.5 rounded-full shrink-0 cursor-pointer"
+                                >
+                                  Settle
+                                </button>
                               </div>
-                              <div className="text-right shrink-0">
-                                <p className="text-xs font-bold text-slate-900">
-                                  {formatRupees(act.amount_paise)}
-                                </p>
-                                {act.my_impact_paise !== 0 && act.kind === 'expense' && (
-                                  <p
-                                    className={`text-[10px] font-semibold ${
-                                      act.my_impact_paise > 0 ? 'text-emerald-600' : 'text-rose-600'
-                                    }`}
-                                  >
-                                    {act.my_impact_paise > 0
-                                      ? `+${formatRupees(act.my_impact_paise)}`
-                                      : `-${formatRupees(-act.my_impact_paise)}`}
-                                  </p>
-                                )}
+                            );
+                          })}
+                          {friendsIOwe.map((f) => {
+                            const age = daysPending(f.pending_since);
+                            return (
+                              <div
+                                key={f.id}
+                                className="glass-card rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2"
+                              >
+                                <button
+                                  onClick={() => setActiveFriendId(f.id)}
+                                  className="flex items-center gap-3 text-left flex-1 min-w-0 cursor-pointer"
+                                >
+                                  <Avatar name={f.name} color={f.avatar_color} size="md" />
+                                  <div className="min-w-0">
+                                    <p className="text-sm font-bold text-slate-900 truncate">
+                                      {f.name}
+                                      {age >= 2 && (
+                                        <span className="text-xs font-medium text-slate-500">
+                                          {' '}({age}d)
+                                        </span>
+                                      )}
+                                    </p>
+                                    <p className="text-xs text-rose-600 font-medium">
+                                      You owe {formatRupees(-f.net_paise)}
+                                    </p>
+                                  </div>
+                                </button>
+                                <button
+                                  onClick={() => setSettleTarget({ friend: f, netPaise: f.net_paise })}
+                                  className="text-xs font-semibold bg-rose-500/12 hover:bg-rose-500/20 border border-rose-500/20 text-rose-700 px-4 py-1.5 rounded-full shrink-0 cursor-pointer"
+                                >
+                                  Pay
+                                </button>
                               </div>
+                            );
+                          })}
+                        </>
+                      )}
+                    </>
+                  )}
+
+                  {mobileDashTab === 'recent' && (
+                    <>
+                      {dashboard.recent_activity.length === 0 ? (
+                        <div className="glass-card rounded-2xl p-6 text-center text-xs text-slate-500">
+                          No activity yet. Tap + below to log an expense.
+                        </div>
+                      ) : (
+                        dashboard.recent_activity.slice(0, 8).map((act) => (
+                          <div
+                            key={`${act.kind}-${act.id}`}
+                            className="glass-card rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2"
+                          >
+                            <div className="min-w-0">
+                              <p className="text-xs font-bold text-slate-900 truncate">
+                                {act.title}
+                              </p>
+                              <p className="text-[11px] text-slate-500 truncate">
+                                {formatRelativeDate(act.date)} •{' '}
+                                {act.kind === 'expense' && act.paid_by
+                                  ? act.paid_by.id === user.id
+                                    ? 'You paid'
+                                    : `${act.paid_by.name.split(' ')[0]} paid`
+                                  : act.category}
+                              </p>
                             </div>
-                          ))
-                        )}
-                      </>
-                    )}
-
-                    {mobileDashTab === 'spending' && (
-                      <>
-                        {dashboard.category_breakdown.length === 0 ? (
-                          <p className="text-xs text-slate-400 py-8 text-center">
-                            No personal spending this month yet.
-                          </p>
-                        ) : (
-                          <div className="space-y-2.5 pt-1">
-                            {dashboard.category_breakdown.map((cat) => {
-                              const pct =
-                                dashboard.my_month_spend_paise > 0
-                                  ? Math.round(
-                                      (cat.amount_paise / dashboard.my_month_spend_paise) * 100
-                                    )
-                                  : 0;
-                              return (
-                                <div key={cat.category}>
-                                  <div className="flex justify-between text-xs mb-1">
-                                    <span className="font-medium text-slate-700">{cat.category}</span>
-                                    <span className="font-bold text-slate-900">
-                                      {formatRupees(cat.amount_paise)} ({pct}%)
-                                    </span>
-                                  </div>
-                                  <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
-                                    <div
-                                      className="h-full bg-teal-600 rounded-full"
-                                      style={{ width: `${Math.max(4, pct)}%` }}
-                                    />
-                                  </div>
-                                </div>
-                              );
-                            })}
+                            <div className="text-right shrink-0">
+                              <p className="text-xs font-bold text-slate-900">
+                                {formatRupees(act.amount_paise)}
+                              </p>
+                              {act.my_impact_paise !== 0 && act.kind === 'expense' && (
+                                <p
+                                  className={`text-[10px] font-semibold ${
+                                    act.my_impact_paise > 0 ? 'text-emerald-600' : 'text-rose-600'
+                                  }`}
+                                >
+                                  {act.my_impact_paise > 0
+                                    ? `+${formatRupees(act.my_impact_paise)}`
+                                    : `-${formatRupees(-act.my_impact_paise)}`}
+                                </p>
+                              )}
+                            </div>
                           </div>
-                        )}
-                      </>
-                    )}
-                  </div>
+                        ))
+                      )}
+                    </>
+                  )}
+
+                  {mobileDashTab === 'spending' && (
+                    <div className="glass-card rounded-2xl p-4">
+                      {dashboard.category_breakdown.length === 0 ? (
+                        <p className="text-xs text-slate-500 py-4 text-center">
+                          No personal spending this month yet.
+                        </p>
+                      ) : (
+                        <div className="space-y-3">
+                          {dashboard.category_breakdown.map((cat) => {
+                            const pct =
+                              dashboard.my_month_spend_paise > 0
+                                ? Math.round(
+                                    (cat.amount_paise / dashboard.my_month_spend_paise) * 100
+                                  )
+                                : 0;
+                            return (
+                              <div key={cat.category}>
+                                <div className="flex justify-between text-xs mb-1">
+                                  <span className="font-medium text-slate-700">{cat.category}</span>
+                                  <span className="font-bold text-slate-900">
+                                    {formatRupees(cat.amount_paise)} ({pct}%)
+                                  </span>
+                                </div>
+                                <div className="h-2 bg-white/60 rounded-full overflow-hidden">
+                                  <div
+                                    className="h-full bg-teal-600 rounded-full"
+                                    style={{ width: `${Math.max(4, pct)}%` }}
+                                  />
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -1402,65 +1404,68 @@ export default function App() {
         </main>
       </div>
 
-      {/* Mobile Bottom Nav with Center + Add */}
-      <nav className="md:hidden shrink-0 glass-bar border-t grid grid-cols-5 items-center z-30 pb-safe">
-        {(
-          [
-            { id: 'dashboard', label: 'Home', icon: LayoutDashboard },
-            { id: 'friends', label: 'Friends', icon: Users },
-          ] as const
-        ).map((item) => {
-          const Icon = item.icon;
-          const active = tab === item.id;
-          return (
-            <button
-              key={item.id}
-              onClick={() => setTab(item.id)}
-              className={`flex flex-col items-center justify-center py-2 text-[11px] font-medium cursor-pointer ${
-                active ? 'text-teal-700 font-semibold' : 'text-slate-500'
-              }`}
-            >
-              <Icon className="w-4 h-4 mb-0.5" />
-              {item.label}
-            </button>
-          );
-        })}
+      {/* Mobile Floating Dock Bottom Nav with Center + Add */}
+      <div className="md:hidden shrink-0 px-3 pt-1 pb-2 pb-safe z-30">
+        <nav className="glass-bar rounded-3xl shadow-lg grid grid-cols-5 items-center">
+          {(
+            [
+              { id: 'dashboard', label: 'Home', icon: LayoutDashboard },
+              { id: 'friends', label: 'Friends', icon: Users },
+            ] as const
+          ).map((item) => {
+            const Icon = item.icon;
+            const active = tab === item.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => setTab(item.id)}
+                className={`flex flex-col items-center justify-center py-2.5 text-[11px] font-medium cursor-pointer ${
+                  active ? 'text-teal-700 font-semibold' : 'text-slate-500'
+                }`}
+              >
+                <Icon className="w-4 h-4 mb-0.5" />
+                {item.label}
+              </button>
+            );
+          })}
 
-        <div className="flex items-center justify-center py-1.5">
-          <button
-            onClick={() => {
-              setAddDefaultGroupId(null);
-              setShowAddModal(true);
-            }}
-            aria-label="Add Expense"
-            className="h-10 w-12 rounded-2xl bg-gradient-to-tr from-teal-700 to-emerald-500 hover:from-teal-800 hover:to-emerald-600 active:scale-95 text-white flex items-center justify-center shadow-lg shadow-teal-700/25 cursor-pointer transition"
-          >
-            <Plus className="w-5 h-5" />
-          </button>
-        </div>
-
-        {(
-          [
-            { id: 'groups', label: 'Groups', icon: UsersRound },
-            { id: 'activity', label: 'History', icon: History },
-          ] as const
-        ).map((item) => {
-          const Icon = item.icon;
-          const active = tab === item.id;
-          return (
+          <div className="flex items-center justify-center">
             <button
-              key={item.id}
-              onClick={() => setTab(item.id)}
-              className={`flex flex-col items-center justify-center py-2 text-[11px] font-medium cursor-pointer ${
-                active ? 'text-teal-700 font-semibold' : 'text-slate-500'
-              }`}
+              onClick={() => {
+                setEditingExpense(null);
+                setAddDefaultGroupId(null);
+                setShowAddModal(true);
+              }}
+              aria-label="Add Expense"
+              className="h-11 w-11 rounded-full bg-gradient-to-tr from-teal-700 to-cyan-500 hover:from-teal-800 hover:to-cyan-600 active:scale-95 text-white flex items-center justify-center shadow-lg shadow-teal-600/30 cursor-pointer transition"
             >
-              <Icon className="w-4 h-4 mb-0.5" />
-              {item.label}
+              <Plus className="w-5 h-5" />
             </button>
-          );
-        })}
-      </nav>
+          </div>
+
+          {(
+            [
+              { id: 'groups', label: 'Groups', icon: UsersRound },
+              { id: 'activity', label: 'History', icon: History },
+            ] as const
+          ).map((item) => {
+            const Icon = item.icon;
+            const active = tab === item.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => setTab(item.id)}
+                className={`flex flex-col items-center justify-center py-2.5 text-[11px] font-medium cursor-pointer ${
+                  active ? 'text-teal-700 font-semibold' : 'text-slate-500'
+                }`}
+              >
+                <Icon className="w-4 h-4 mb-0.5" />
+                {item.label}
+              </button>
+            );
+          })}
+        </nav>
+      </div>
 
       {/* Modals & Drawers */}
       {showAddModal && (

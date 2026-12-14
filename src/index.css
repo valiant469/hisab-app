@@ -39,32 +39,31 @@
 
 /* Aurora Mesh Canvas */
 .bg-aurora-mesh {
-  background-color: #d8eef5;
+  background-color: #e6f2f6;
   background-image:
-    radial-gradient(circle at 12% 10%, rgba(13, 148, 136, 0.46) 0px, transparent 46%),
-    radial-gradient(circle at 88% 14%, rgba(14, 165, 233, 0.44) 0px, transparent 44%),
-    radial-gradient(circle at 82% 84%, rgba(99, 102, 241, 0.40) 0px, transparent 48%),
-    radial-gradient(circle at 14% 86%, rgba(45, 212, 191, 0.42) 0px, transparent 46%),
-    radial-gradient(circle at 52% 48%, rgba(244, 114, 182, 0.22) 0px, transparent 52%);
+    radial-gradient(circle at 12% 10%, rgba(45, 212, 191, 0.34) 0px, transparent 50%),
+    radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.34) 0px, transparent 48%),
+    radial-gradient(circle at 86% 84%, rgba(253, 186, 116, 0.30) 0px, transparent 50%),
+    radial-gradient(circle at 14% 88%, rgba(129, 140, 248, 0.24) 0px, transparent 50%);
   background-attachment: fixed;
 }
 
 /* Frosted Glass Surfaces */
 .glass-card {
-  background: rgba(255, 255, 255, 0.48);
-  backdrop-filter: blur(22px) saturate(185%);
-  -webkit-backdrop-filter: blur(22px) saturate(185%);
-  border: 1px solid rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.58);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.82);
   box-shadow:
-    0 10px 32px rgba(15, 23, 42, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    0 8px 28px rgba(15, 23, 42, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 
 .glass-bar {
-  background: rgba(255, 255, 255, 0.56);
-  backdrop-filter: blur(24px) saturate(190%);
-  -webkit-backdrop-filter: blur(24px) saturate(190%);
-  border-color: rgba(255, 255, 255, 0.68);
+  background: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(24px) saturate(185%);
+  -webkit-backdrop-filter: blur(24px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
 }
 
 .glass-modal {
