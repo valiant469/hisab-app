@@ -13,7 +13,7 @@ Because Render's free tier wipes local files on restart, Hisab ₹ uses **Turso*
 1. Push the `hisab-app` folder to a GitHub repository (private or public).
 2. Go to https://dashboard.render.com → **New +** → **Web Service** (or **Blueprint** using `render.yaml`).
 3. Set:
-   - **Build Command:** `npm install && npm run build`
+   - **Build Command:** `npm install --include=dev && npm run build`
    - **Start Command:** `npm run start`
    - **Plan:** `Free`
 4. Under **Environment Variables**, add:

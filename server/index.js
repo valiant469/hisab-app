@@ -46,7 +46,9 @@ const ah = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch
 export async function createApp(customDb = null) {
   const db = customDb || createDb();
   await initSchema(db);
-  await seedDemoIfEmpty(db);
+  if (process.env.ENABLE_DEMO === 'true') {
+    await seedDemoIfEmpty(db);
+  }
 
   const app = express();
   app.set('trust proxy', 1);
