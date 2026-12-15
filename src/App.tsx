@@ -21,7 +21,7 @@ import {
   History,
 } from 'lucide-react';
 import { api } from './api';
-import type { DashboardData, Expense, Friend, GroupSummary, User } from './types';
+import type { DashboardData, Expense, Friend, GroupSummary, PendingUpiPayment, User } from './types';
 import { EXPENSE_CATEGORIES, daysPending, formatRelativeDate, formatRupees } from './utils/format';
 import { AuthScreen } from './components/AuthScreen';
 import { Avatar } from './components/Avatar';
@@ -30,6 +30,9 @@ import { SettleModal } from './components/SettleModal';
 import { FriendLedgerDrawer } from './components/FriendLedgerDrawer';
 import { GroupDetailModal } from './components/GroupDetailModal';
 import { MobileInstallModal, type BeforeInstallPromptEvent } from './components/MobileInstallModal';
+import { UpiConfirmModal } from './components/UpiConfirmModal';
+
+const PENDING_UPI_KEY = 'hisab_pending_upi';
 
 type Tab = 'dashboard' | 'friends' | 'groups' | 'activity';
 
@@ -54,6 +57,7 @@ export default function App() {
   const [activeFriendId, setActiveFriendId] = useState<number | null>(null);
   const [activeGroupId, setActiveGroupId] = useState<number | null>(null);
   const [settleTarget, setSettleTarget] = useState<{ friend: User; netPaise: number } | null>(null);
+  const [confirmUpiPending, setConfirmUpiPending] = useState<PendingUpiPayment | null>(null);
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [showMobileModal, setShowMobileModal] = useState(false);
   const [showAccountMenu, setShowAccountMenu] = useState(false);
@@ -88,6 +92,49 @@ export default function App() {
     window.addEventListener('beforeinstallprompt', handler);
     return () => window.removeEventListener('beforeinstallprompt', handler);
   }, []);
+
+  const checkPendingUpiReturn = useCallback(() => {
+    try {
+      const raw = sessionStorage.getItem(PENDING_UPI_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as PendingUpiPayment & { launchedAt?: number };
+      if (parsed?.friend?.id && parsed.amount_rupees > 0) {
+        setConfirmUpiPending(parsed);
+      }
+    } catch {
+      sessionStorage.removeItem(PENDING_UPI_KEY);
+    }
+  }, []);
+
+  useEffect(() => {
+    checkPendingUpiReturn();
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') checkPendingUpiReturn();
+    };
+    const onFocus = () => checkPendingUpiReturn();
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('focus', onFocus);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('focus', onFocus);
+    };
+  }, [checkPendingUpiReturn]);
+
+  function handleUpiLaunched(pending: PendingUpiPayment) {
+    try {
+      sessionStorage.setItem(
+        PENDING_UPI_KEY,
+        JSON.stringify({ ...pending, launchedAt: Date.now() })
+      );
+    } catch {
+      // Ignore storage errors
+    }
+    setTimeout(() => {
+      if (document.visibilityState === 'visible') {
+        checkPendingUpiReturn();
+      }
+    }, 900);
+  }
 
   const loadAll = useCallback(async () => {
     setSyncing(true);
@@ -1501,6 +1548,10 @@ export default function App() {
             setEditingExpense(target);
             setShowAddModal(true);
           }}
+          onUpiLaunched={(pending) => {
+            setActiveFriendId(null);
+            handleUpiLaunched(pending);
+          }}
           onChanged={loadAll}
         />
       )}
@@ -1524,6 +1575,10 @@ export default function App() {
             setEditingExpense(target);
             setShowAddModal(true);
           }}
+          onUpiLaunched={(pending) => {
+            setActiveGroupId(null);
+            handleUpiLaunched(pending);
+          }}
           onChanged={loadAll}
         />
       )}
@@ -1534,9 +1589,28 @@ export default function App() {
           friend={settleTarget.friend}
           initialNetPaise={settleTarget.netPaise}
           onClose={() => setSettleTarget(null)}
+          onUpiLaunched={handleUpiLaunched}
           onSaved={() => {
             setSettleTarget(null);
             setActiveFriendId(null);
+            loadAll();
+          }}
+        />
+      )}
+
+      {confirmUpiPending && (
+        <UpiConfirmModal
+          me={user}
+          pending={confirmUpiPending}
+          onDismiss={() => {
+            sessionStorage.removeItem(PENDING_UPI_KEY);
+            setConfirmUpiPending(null);
+          }}
+          onConfirmed={() => {
+            sessionStorage.removeItem(PENDING_UPI_KEY);
+            setConfirmUpiPending(null);
+            setActiveFriendId(null);
+            setActiveGroupId(null);
             loadAll();
           }}
         />

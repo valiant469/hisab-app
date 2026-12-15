@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { X, CheckCircle2 } from 'lucide-react';
+import { X, CheckCircle2, ExternalLink } from 'lucide-react';
 import { api } from '../api';
-import type { User } from '../types';
-import { formatRupees } from '../utils/format';
+import type { PendingUpiPayment, User } from '../types';
+import { buildUpiAppLinks, formatRupees } from '../utils/format';
 
 export function SettleModal({
   me,
@@ -11,6 +11,7 @@ export function SettleModal({
   groupId = null,
   onClose,
   onSaved,
+  onUpiLaunched,
 }: {
   me: User;
   friend: User;
@@ -18,6 +19,7 @@ export function SettleModal({
   groupId?: number | null;
   onClose: () => void;
   onSaved: () => void;
+  onUpiLaunched?: (pending: PendingUpiPayment) => void;
 }) {
   // Default direction: whoever owes pays
   const [direction, setDirection] = useState<'friend_to_me' | 'me_to_friend'>(
@@ -31,6 +33,28 @@ export function SettleModal({
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+
+  const parsedAmount = Number(amount);
+  const upiLinks =
+    direction === 'me_to_friend' && Number.isFinite(parsedAmount) && parsedAmount > 0
+      ? buildUpiAppLinks({
+          upiId: friend.upi_id,
+          name: friend.name,
+          amountRupees: parsedAmount,
+          note: note || 'Hisab settlement',
+        })
+      : null;
+
+  function handleUpiClick(appLabel: string) {
+    if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) return;
+    onUpiLaunched?.({
+      friend,
+      amount_rupees: parsedAmount,
+      group_id: groupId,
+      note: note || `Paid via ${appLabel}`,
+    });
+    onClose();
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -163,6 +187,51 @@ export function SettleModal({
               />
             </div>
           </div>
+
+          {direction === 'me_to_friend' && upiLinks && (
+            <div className="bg-indigo-50/80 border border-indigo-200 rounded-xl p-3 space-y-2">
+              <a
+                href={upiLinks.generic}
+                onClick={() => handleUpiClick('UPI')}
+                className="w-full flex items-center justify-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2.5 px-3 rounded-xl"
+              >
+                <ExternalLink className="w-4 h-4" />
+                Pay {formatRupees(Math.round(parsedAmount * 100))} via UPI App
+              </a>
+              <div className="grid grid-cols-3 gap-1.5">
+                <a
+                  href={upiLinks.gpay}
+                  onClick={() => handleUpiClick('GPay')}
+                  className="text-center py-1.5 rounded-lg bg-white border border-indigo-200 text-[11px] font-semibold text-indigo-800 hover:bg-indigo-50"
+                >
+                  GPay
+                </a>
+                <a
+                  href={upiLinks.phonepe}
+                  onClick={() => handleUpiClick('PhonePe')}
+                  className="text-center py-1.5 rounded-lg bg-white border border-indigo-200 text-[11px] font-semibold text-indigo-800 hover:bg-indigo-50"
+                >
+                  PhonePe
+                </a>
+                <a
+                  href={upiLinks.paytm}
+                  onClick={() => handleUpiClick('Paytm')}
+                  className="text-center py-1.5 rounded-lg bg-white border border-indigo-200 text-[11px] font-semibold text-indigo-800 hover:bg-indigo-50"
+                >
+                  Paytm
+                </a>
+              </div>
+              <p className="text-[10px] text-indigo-700 text-center">
+                Paying {friend.upi_id} • We’ll prompt to settle when you return
+              </p>
+            </div>
+          )}
+
+          {direction === 'me_to_friend' && !friend.upi_id && (
+            <p className="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+              Tip: Ask {friend.name} to add their UPI ID in Profile Settings for 1-tap UPI pay.
+            </p>
+          )}
 
           {error && (
             <div className="bg-rose-50 border border-rose-200 text-rose-700 text-xs px-3 py-2 rounded-xl">

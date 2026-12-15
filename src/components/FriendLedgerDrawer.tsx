@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { X, Copy, Check, Clock, Trash2, CheckCircle2, Share2, ExternalLink, Pencil } from 'lucide-react';
 import { api } from '../api';
-import type { FriendLedger, User } from '../types';
+import type { FriendLedger, PendingUpiPayment, User } from '../types';
 import {
   buildWhatsAppReminder,
   daysPending,
@@ -16,6 +16,7 @@ export function FriendLedgerDrawer({
   onClose,
   onOpenSettle,
   onEditExpense,
+  onUpiLaunched,
   onChanged,
 }: {
   me: User;
@@ -23,6 +24,7 @@ export function FriendLedgerDrawer({
   onClose: () => void;
   onOpenSettle: (friend: User, netPaise: number) => void;
   onEditExpense: (expenseId: number) => void;
+  onUpiLaunched?: (pending: PendingUpiPayment) => void;
   onChanged: () => void;
 }) {
   const [ledger, setLedger] = useState<FriendLedger | null>(null);
@@ -137,6 +139,13 @@ export function FriendLedgerDrawer({
                 {upiPayHref && (
                   <a
                     href={upiPayHref}
+                    onClick={() =>
+                      onUpiLaunched?.({
+                        friend: ledger.friend,
+                        amount_rupees: -ledger.net_paise / 100,
+                        note: 'Paid via UPI app',
+                      })
+                    }
                     className="inline-flex items-center justify-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2.5 px-3 rounded-xl"
                   >
                     <ExternalLink className="w-4 h-4" />

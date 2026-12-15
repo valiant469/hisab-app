@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { X, Copy, Check, ArrowRight, Plus, UserPlus, Pencil } from 'lucide-react';
+import { X, Copy, Check, ArrowRight, Plus, UserPlus, Pencil, ExternalLink } from 'lucide-react';
 import { api } from '../api';
-import type { Friend, GroupDetail, User } from '../types';
-import { formatRelativeDate, formatRupees } from '../utils/format';
+import type { Friend, GroupDetail, PendingUpiPayment, User } from '../types';
+import { buildUpiAppLinks, formatRelativeDate, formatRupees } from '../utils/format';
 import { Avatar } from './Avatar';
 
 export function GroupDetailModal({
@@ -12,6 +12,7 @@ export function GroupDetailModal({
   onClose,
   onAddGroupExpense,
   onEditExpense,
+  onUpiLaunched,
   onChanged,
 }: {
   me: User;
@@ -20,6 +21,7 @@ export function GroupDetailModal({
   onClose: () => void;
   onAddGroupExpense: (groupId: number) => void;
   onEditExpense: (expenseId: number) => void;
+  onUpiLaunched?: (pending: PendingUpiPayment) => void;
   onChanged: () => void;
 }) {
   const [detail, setDetail] = useState<GroupDetail | null>(null);
@@ -133,6 +135,16 @@ export function GroupDetailModal({
                 <div className="space-y-2">
                   {detail.simplifiedTransfers.map((t, i) => {
                     const canRecord = t.from.id === me.id || t.to.id === me.id;
+                    const amountRupees = t.amount_paise / 100;
+                    const upiLinks =
+                      t.from.id === me.id
+                        ? buildUpiAppLinks({
+                            upiId: t.to.upi_id,
+                            name: t.to.name,
+                            amountRupees,
+                            note: `Settled in ${detail.group.name}`,
+                          })
+                        : null;
                     return (
                       <div
                         key={i}
@@ -151,14 +163,33 @@ export function GroupDetailModal({
                           </span>
                         </div>
                         {canRecord && (
-                          <button
-                            onClick={() =>
-                              handleRecordSuggestedSettlement(t.from.id, t.to.id, t.amount_paise)
-                            }
-                            className="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded-lg font-semibold cursor-pointer shrink-0"
-                          >
-                            Mark Paid
-                          </button>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            {upiLinks && (
+                              <a
+                                href={upiLinks.generic}
+                                onClick={() =>
+                                  onUpiLaunched?.({
+                                    friend: t.to,
+                                    amount_rupees: amountRupees,
+                                    group_id: groupId,
+                                    note: `Settled in ${detail.group.name}`,
+                                  })
+                                }
+                                className="inline-flex items-center gap-1 bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1 rounded-lg font-semibold"
+                              >
+                                <ExternalLink className="w-3 h-3" />
+                                Pay UPI
+                              </a>
+                            )}
+                            <button
+                              onClick={() =>
+                                handleRecordSuggestedSettlement(t.from.id, t.to.id, t.amount_paise)
+                              }
+                              className="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded-lg font-semibold cursor-pointer"
+                            >
+                              Mark Paid
+                            </button>
+                          </div>
                         )}
                       </div>
                     );

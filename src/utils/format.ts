@@ -71,3 +71,27 @@ export function buildWhatsAppReminder(me: User, ledger: FriendLedger): string {
   }
   return lines.join('\n');
 }
+
+export function buildUpiAppLinks({
+  upiId,
+  name,
+  amountRupees,
+  note = 'Hisab settlement',
+}: {
+  upiId?: string;
+  name: string;
+  amountRupees: number;
+  note?: string;
+}) {
+  const cleanUpi = (upiId || '').trim();
+  if (!cleanUpi || amountRupees <= 0) return null;
+  const query = `pa=${encodeURIComponent(cleanUpi)}&pn=${encodeURIComponent(name)}&am=${amountRupees.toFixed(
+    2
+  )}&cu=INR&tn=${encodeURIComponent(note)}`;
+  return {
+    generic: `upi://pay?${query}`,
+    gpay: `tez://upi/pay?${query}`,
+    phonepe: `phonepe://pay?${query}`,
+    paytm: `paytmmp://pay?${query}`,
+  };
+}

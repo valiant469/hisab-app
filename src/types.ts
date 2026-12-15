@@ -131,3 +131,10 @@ export interface FriendLedger {
   pending_since: string | null;
   items: FriendLedgerItem[];
 }
+
+export interface PendingUpiPayment {
+  friend: User;
+  amount_rupees: number;
+  group_id?: number | null;
+  note?: string;
+}
