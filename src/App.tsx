@@ -908,7 +908,7 @@ export default function App() {
                             onClick={() => setActiveFriendId(f.id)}
                             className="flex items-center gap-2.5 text-left flex-1 min-w-0 cursor-pointer"
                           >
-                            <Avatar name={f.name} color={f.avatar_color} size="sm" />
+                            <Avatar name={f.name} color={f.avatar_color} size="md" />
                             <div className="min-w-0">
                               <p className="text-sm font-semibold text-slate-900 truncate">{f.name}</p>
                               <p className="text-[11px] text-slate-500">
@@ -953,7 +953,7 @@ export default function App() {
                             onClick={() => setActiveFriendId(f.id)}
                             className="flex items-center gap-2.5 text-left flex-1 min-w-0 cursor-pointer"
                           >
-                            <Avatar name={f.name} color={f.avatar_color} size="sm" />
+                            <Avatar name={f.name} color={f.avatar_color} size="md" />
                             <div className="min-w-0">
                               <p className="text-sm font-semibold text-slate-900 truncate">{f.name}</p>
                               <p className="text-[11px] text-slate-500">
@@ -1076,15 +1076,15 @@ export default function App() {
           {tab === 'friends' && (
             <div className="flex-1 min-h-0 flex flex-col gap-3 md:gap-5">
               {/* Mobile compact action toggles */}
-              <div className="md:hidden flex gap-2 shrink-0">
+              <div className="md:hidden grid grid-cols-2 gap-2 shrink-0">
                 <button
                   onClick={() =>
                     setMobileFriendForm((v) => (v === 'reg' ? 'none' : 'reg'))
                   }
-                  className={`flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold border cursor-pointer ${
+                  className={`inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-full text-xs font-semibold transition cursor-pointer ${
                     mobileFriendForm === 'reg'
-                      ? 'bg-teal-700 text-white border-teal-700'
-                      : 'bg-white text-teal-800 border-slate-200'
+                      ? 'bg-gradient-to-r from-teal-700 to-cyan-600 text-white shadow-md shadow-teal-600/20'
+                      : 'glass-card text-slate-800 hover:bg-white/75'
                   }`}
                 >
                   <UserPlus className="w-3.5 h-3.5" /> Connect @user
@@ -1093,10 +1093,10 @@ export default function App() {
                   onClick={() =>
                     setMobileFriendForm((v) => (v === 'guest' ? 'none' : 'guest'))
                   }
-                  className={`flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold border cursor-pointer ${
+                  className={`inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-full text-xs font-semibold transition cursor-pointer ${
                     mobileFriendForm === 'guest'
-                      ? 'bg-slate-800 text-white border-slate-800'
-                      : 'bg-white text-slate-700 border-slate-200'
+                      ? 'bg-gradient-to-r from-teal-700 to-cyan-600 text-white shadow-md shadow-teal-600/20'
+                      : 'glass-card text-slate-800 hover:bg-white/75'
                   }`}
                 >
                   <Users className="w-3.5 h-3.5" /> Add Guest
@@ -1124,11 +1124,11 @@ export default function App() {
                       value={regUsername}
                       onChange={(e) => setRegUsername(e.target.value)}
                       placeholder="Enter @username"
-                      className="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+                      className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white/65 border border-white/85 text-sm focus:bg-white/90 focus:outline-none focus:ring-2 focus:ring-teal-600"
                     />
                     <button
                       type="submit"
-                      className="bg-teal-700 hover:bg-teal-800 text-white px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer shrink-0"
+                      className="bg-gradient-to-r from-teal-700 to-cyan-600 hover:from-teal-800 hover:to-cyan-700 text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-xs cursor-pointer shrink-0"
                     >
                       Connect
                     </button>
@@ -1142,7 +1142,7 @@ export default function App() {
                   } md:block glass-card rounded-2xl p-3.5 sm:p-4 space-y-2.5`}
                 >
                   <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
-                    <Users className="w-4 h-4 text-slate-700" />
+                    <Users className="w-4 h-4 text-teal-700" />
                     <span>Add Guest Friend</span>
                   </div>
                   <p className="hidden md:block text-xs text-slate-500">
@@ -1155,11 +1155,11 @@ export default function App() {
                       value={guestName}
                       onChange={(e) => setGuestName(e.target.value)}
                       placeholder="Friend's name"
-                      className="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+                      className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white/65 border border-white/85 text-sm focus:bg-white/90 focus:outline-none focus:ring-2 focus:ring-teal-600"
                     />
                     <button
                       type="submit"
-                      className="bg-slate-800 hover:bg-slate-900 text-white px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer shrink-0"
+                      className="bg-teal-900/90 hover:bg-teal-950 text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-xs cursor-pointer shrink-0"
                     >
                       Add Guest
                     </button>
@@ -1169,55 +1169,58 @@ export default function App() {
 
               {friendMsg && (
                 <div
-                  className={`text-xs px-3.5 py-2 rounded-xl border shrink-0 ${
+                  className={`text-xs px-3.5 py-2.5 rounded-2xl border backdrop-blur-md shrink-0 ${
                     friendMsg.type === 'ok'
-                      ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                      : 'bg-rose-50 border-rose-200 text-rose-700'
+                      ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-900'
+                      : 'bg-rose-500/15 border-rose-500/30 text-rose-900'
                   }`}
                 >
                   {friendMsg.text}
                 </div>
               )}
 
-              <div className="flex-1 min-h-0 flex flex-col glass-card rounded-2xl overflow-hidden">
-                <div className="px-4 py-2.5 sm:py-3 border-b border-slate-100 font-bold text-sm text-slate-900 shrink-0">
-                  All Friends ({friends.length})
+              <div className="flex-1 min-h-0 flex flex-col glass-card rounded-3xl overflow-hidden p-3 sm:p-4">
+                <div className="px-1 pb-2.5 flex items-center gap-2 shrink-0">
+                  <span className="font-bold text-sm text-slate-900">All Friends</span>
+                  <span className="text-[11px] font-semibold text-slate-600 bg-slate-900/5 px-2 py-0.5 rounded-full">
+                    {friends.length}
+                  </span>
                 </div>
-                <div className="flex-1 min-h-0 overflow-y-auto">
+                <div className="flex-1 min-h-0 overflow-y-auto pr-0.5">
                 {friends.length === 0 ? (
-                  <p className="p-8 text-center text-sm text-slate-400">
+                  <p className="p-8 text-center text-sm text-slate-500">
                     No friends added yet. Connect a friend above or join a group!
                   </p>
                 ) : (
-                  <div className="divide-y divide-slate-100">
+                  <div className="space-y-2">
                     {friends.map((f) => {
                       const age = f.net_paise !== 0 ? daysPending(f.pending_since) : 0;
                       return (
                         <div
                           key={f.id}
-                          className="p-3 sm:p-4 flex items-center justify-between gap-2.5 sm:gap-3 hover:bg-slate-50 transition"
+                          className="glass-subcard rounded-2xl p-2.5 sm:p-3 flex items-center justify-between gap-2.5 sm:gap-3 hover:bg-white/65 transition"
                         >
                           <button
                             onClick={() => setActiveFriendId(f.id)}
                             className="flex items-center gap-2.5 sm:gap-3 text-left flex-1 min-w-0 cursor-pointer"
                           >
-                            <Avatar name={f.name} color={f.avatar_color} size="sm" />
+                            <Avatar name={f.name} color={f.avatar_color} size="md" />
                             <div className="min-w-0 flex-1">
                               <p className="font-semibold text-sm text-slate-900 truncate">
                                 {f.name}
                               </p>
                               <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
                                 {f.username ? (
-                                  <span className="text-[11px] text-teal-700 bg-teal-50 px-1.5 py-0.5 rounded-full">
+                                  <span className="text-[11px] font-medium text-teal-800 bg-white/70 border border-white/90 px-2 py-0.5 rounded-full">
                                     @{f.username}
                                   </span>
                                 ) : (
-                                  <span className="text-[11px] text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded-full">
+                                  <span className="text-[11px] font-medium text-slate-600 bg-white/60 border border-white/80 px-2 py-0.5 rounded-full">
                                     Guest
                                   </span>
                                 )}
                                 {age >= 2 && (
-                                  <span className="text-[11px] text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded-full font-medium">
+                                  <span className="text-[11px] text-amber-800 bg-amber-400/20 border border-amber-400/30 px-2 py-0.5 rounded-full font-semibold">
                                     {age}d pending
                                   </span>
                                 )}
@@ -1228,38 +1231,44 @@ export default function App() {
                             </div>
                           </button>
 
-                          <div className="flex items-center gap-3 shrink-0">
+                          <div className="flex items-center gap-2.5 shrink-0">
                             <div className="text-right">
                               {f.net_paise > 0 ? (
                                 <>
                                   <p className="text-sm font-bold text-emerald-700">
                                     +{formatRupees(f.net_paise)}
                                   </p>
-                                  <p className="text-[11px] text-emerald-600">Owes you</p>
+                                  <p className="text-[11px] text-emerald-600 font-medium">Owes you</p>
                                 </>
                               ) : f.net_paise < 0 ? (
                                 <>
                                   <p className="text-sm font-bold text-rose-600">
                                     -{formatRupees(-f.net_paise)}
                                   </p>
-                                  <p className="text-[11px] text-rose-500">You owe</p>
+                                  <p className="text-[11px] text-rose-500 font-medium">You owe</p>
                                 </>
                               ) : (
-                                <p className="text-xs font-semibold text-slate-400">Settled</p>
+                                <span className="text-[11px] font-semibold text-slate-600 bg-slate-900/5 border border-white/80 px-2.5 py-1 rounded-full">
+                                  • Settled
+                                </span>
                               )}
                             </div>
                             {f.net_paise !== 0 ? (
                               <button
                                 onClick={() => setSettleTarget({ friend: f, netPaise: f.net_paise })}
-                                className="px-3 py-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold cursor-pointer"
+                                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border cursor-pointer transition ${
+                                  f.net_paise > 0
+                                    ? 'bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-800 border-emerald-500/25'
+                                    : 'bg-rose-500/15 hover:bg-rose-500/25 text-rose-700 border-rose-500/25'
+                                }`}
                               >
-                                Settle
+                                {f.net_paise > 0 ? 'Settle' : 'Pay'}
                               </button>
                             ) : (
                               <button
                                 onClick={() => handleRemoveFriend(f)}
                                 title={`Remove ${f.name}`}
-                                className="p-1.5 rounded-lg text-slate-300 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
+                                className="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-500/10 cursor-pointer transition"
                               >
                                 <Trash2 className="w-4 h-4" />
                               </button>
@@ -1462,22 +1471,32 @@ export default function App() {
           {/* ---------------- ACTIVITY & ANALYTICS TAB ---------------- */}
           {tab === 'activity' && (
             <div className="flex-1 min-h-0 flex flex-col gap-3 md:gap-4">
-              <div className="glass-card rounded-2xl p-3 sm:p-4 space-y-2 sm:space-y-0 sm:flex sm:flex-wrap sm:items-center sm:gap-3 shrink-0">
-                <div className="relative flex-1 min-w-0 sm:min-w-[180px]">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="text"
-                    value={searchQ}
-                    onChange={(e) => setSearchQ(e.target.value)}
-                    placeholder="Search bills, friends..."
-                    className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-sm"
-                  />
+              <div className="glass-card rounded-3xl p-3 sm:p-4 space-y-2 sm:space-y-0 sm:flex sm:flex-wrap sm:items-center sm:gap-3 shrink-0">
+                <div className="flex items-center gap-2 flex-1 min-w-0 sm:min-w-[180px]">
+                  <div className="relative flex-1 min-w-0">
+                    <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      value={searchQ}
+                      onChange={(e) => setSearchQ(e.target.value)}
+                      placeholder="Search bills, friends..."
+                      className="w-full pl-9 pr-3 py-2 rounded-full bg-white/75 border border-white/90 text-sm placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600"
+                    />
+                  </div>
+                  <a
+                    href="/api/export/csv"
+                    title="Export CSV"
+                    className="sm:hidden inline-flex items-center justify-center gap-1 bg-white/80 hover:bg-white border border-white/90 text-slate-700 text-xs font-semibold px-3.5 py-2 rounded-full shrink-0 transition"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    CSV
+                  </a>
                 </div>
-                <div className="grid grid-cols-2 sm:flex gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
                   <select
                     value={typeFilter}
                     onChange={(e) => setTypeFilter(e.target.value)}
-                    className="w-full sm:w-auto min-w-0 px-2.5 py-2 rounded-xl border border-slate-300 text-sm bg-white truncate"
+                    className="min-w-0 px-3 py-1.5 rounded-full bg-white/80 border border-white/90 text-xs font-semibold text-slate-800 truncate focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600"
                   >
                     <option value="">All Types</option>
                     <option value="shared">Split Bills</option>
@@ -1487,7 +1506,7 @@ export default function App() {
                   <select
                     value={categoryFilter}
                     onChange={(e) => setCategoryFilter(e.target.value)}
-                    className="w-full sm:w-auto min-w-0 px-2.5 py-2 rounded-xl border border-slate-300 text-sm bg-white truncate"
+                    className="min-w-0 px-3 py-1.5 rounded-full bg-white/80 border border-white/90 text-xs font-semibold text-slate-800 truncate focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600"
                   >
                     <option value="">All Categories</option>
                     {EXPENSE_CATEGORIES.map((c) => (
@@ -1499,84 +1518,92 @@ export default function App() {
                 </div>
                 <a
                   href="/api/export/csv"
-                  className="inline-flex items-center justify-center gap-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold px-3.5 py-2 rounded-xl w-full sm:w-auto"
+                  className="hidden sm:inline-flex items-center justify-center gap-1.5 bg-white/75 hover:bg-white border border-white/90 text-teal-900 text-xs font-semibold px-3.5 py-2 rounded-full transition"
                 >
                   <Download className="w-3.5 h-3.5" />
                   Export CSV
                 </a>
               </div>
 
-              <div className="flex-1 min-h-0 overflow-y-auto glass-card rounded-2xl divide-y divide-slate-100">
+              <div className="flex-1 min-h-0 overflow-y-auto glass-card rounded-3xl p-2.5 sm:p-3">
                 {expenses.length === 0 ? (
-                  <p className="p-8 text-center text-sm text-slate-400">
+                  <p className="p-8 text-center text-sm text-slate-500">
                     No matching expenses found.
                   </p>
                 ) : (
-                  expenses.map((exp) => (
-                    <div key={exp.id} className="p-4 flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-semibold text-sm text-slate-900">{exp.title}</span>
-                          <span className="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">
-                            {exp.category}
+                  <div className="space-y-2.5">
+                    {expenses.map((exp) => (
+                      <div
+                        key={exp.id}
+                        className="glass-subcard rounded-2xl p-3.5 space-y-1.5 hover:bg-white/70 transition"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <span className="font-bold text-sm text-slate-900 truncate">
+                            {exp.title}
                           </span>
-                          {exp.group && (
-                            <span className="text-[11px] bg-teal-50 text-teal-700 px-2 py-0.5 rounded-full font-medium">
-                              {exp.group.name}
-                            </span>
-                          )}
-                          <span className="text-[11px] uppercase tracking-wide text-slate-400 font-semibold">
-                            {exp.expense_type}
+                          <span className="text-sm font-bold text-slate-900 shrink-0">
+                            {formatRupees(exp.amount_paise)}
                           </span>
                         </div>
-                        <p className="text-xs text-slate-500 mt-1">
-                          {formatRelativeDate(exp.expense_date)} • Paid by{' '}
-                          <span className="font-medium text-slate-700">
-                            {exp.paid_by === user.id ? 'You' : exp.paid_by_user?.name}
-                          </span>
-                          {exp.expense_type === 'shared' && (
-                            <> • Split among {exp.splits.length} people</>
-                          )}
-                        </p>
-                        {exp.notes && <p className="text-xs text-slate-400 mt-0.5">{exp.notes}</p>}
-                      </div>
 
-                      <div className="flex items-center gap-3 shrink-0">
-                        <div className="text-right">
-                          <p className="text-sm font-bold text-slate-900">
-                            {formatRupees(exp.amount_paise)}
+                        <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
+                          <p className="truncate">
+                            {formatRelativeDate(exp.expense_date)} • Paid by{' '}
+                            <span className="font-medium text-slate-700">
+                              {exp.paid_by === user.id ? 'You' : exp.paid_by_user?.name}
+                            </span>
+                            {exp.expense_type === 'shared' && (
+                              <> • {exp.splits.length} people</>
+                            )}
                           </p>
                           {exp.expense_type !== 'iou' && (
-                            <p className="text-[11px] text-slate-500">
-                              Your share: {formatRupees(exp.my_share_paise)}
-                            </p>
+                            <span className="text-[11px] text-slate-500 font-medium shrink-0">
+                              Share: {formatRupees(exp.my_share_paise)}
+                            </span>
                           )}
                         </div>
-                        {exp.can_delete && (
-                          <div className="flex items-center gap-0.5">
-                            <button
-                              onClick={() => {
-                                setEditingExpense(exp);
-                                setAddDefaultGroupId(null);
-                                setShowAddModal(true);
-                              }}
-                              className="p-1.5 text-slate-300 hover:text-teal-700 cursor-pointer"
-                              title="Edit expense"
-                            >
-                              <Pencil className="w-4 h-4" />
-                            </button>
-                            <button
-                              onClick={() => handleDeleteExpense(exp.id)}
-                              className="p-1.5 text-slate-300 hover:text-rose-600 cursor-pointer"
-                              title="Delete expense"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </div>
+
+                        {exp.notes && (
+                          <p className="text-xs text-slate-500">{exp.notes}</p>
                         )}
+
+                        <div className="flex items-center justify-between gap-2 pt-0.5">
+                          <div className="flex items-center gap-1.5 flex-wrap min-w-0">
+                            <span className="text-[11px] font-medium bg-white/75 border border-white/90 text-slate-700 px-2.5 py-0.5 rounded-full">
+                              {exp.expense_type === 'iou' ? `${exp.category} • IOU` : exp.category}
+                            </span>
+                            {exp.group && (
+                              <span className="text-[11px] bg-white/75 border border-white/90 text-slate-700 px-2.5 py-0.5 rounded-full font-medium">
+                                {exp.group.name}
+                              </span>
+                            )}
+                          </div>
+                          {exp.can_delete && (
+                            <div className="flex items-center gap-1 shrink-0">
+                              <button
+                                onClick={() => {
+                                  setEditingExpense(exp);
+                                  setAddDefaultGroupId(null);
+                                  setShowAddModal(true);
+                                }}
+                                className="p-1.5 rounded-lg text-slate-400 hover:text-teal-700 hover:bg-white/80 cursor-pointer transition"
+                                title="Edit expense"
+                              >
+                                <Pencil className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                onClick={() => handleDeleteExpense(exp.id)}
+                                className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-500/10 cursor-pointer transition"
+                                title="Delete expense"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  ))
+                    ))}
+                  </div>
                 )}
               </div>
             </div>
@@ -1586,7 +1613,7 @@ export default function App() {
 
       {/* Mobile Floating Dock Bottom Nav with Center + Add */}
       <div className="md:hidden shrink-0 px-3 pt-1 pb-2 pb-safe z-30">
-        <nav className="glass-bar rounded-3xl shadow-lg grid grid-cols-5 items-center">
+        <nav className="glass-bar rounded-3xl shadow-lg grid grid-cols-5 items-center px-1 py-1">
           {(
             [
               { id: 'dashboard', label: 'Home', icon: LayoutDashboard },
@@ -1599,12 +1626,18 @@ export default function App() {
               <button
                 key={item.id}
                 onClick={() => setTab(item.id)}
-                className={`flex flex-col items-center justify-center py-2.5 text-[11px] font-medium cursor-pointer ${
-                  active ? 'text-teal-700 font-semibold' : 'text-slate-500'
-                }`}
+                className="flex items-center justify-center py-1 cursor-pointer"
               >
-                <Icon className="w-4 h-4 mb-0.5" />
-                {item.label}
+                <span
+                  className={`flex flex-col items-center justify-center px-3 py-1 rounded-2xl text-[11px] transition ${
+                    active
+                      ? 'bg-teal-500/12 text-teal-800 font-semibold'
+                      : 'text-slate-500 font-medium'
+                  }`}
+                >
+                  <Icon className="w-4 h-4 mb-0.5" />
+                  {item.label}
+                </span>
               </button>
             );
           })}
@@ -1617,7 +1650,7 @@ export default function App() {
                 setShowAddModal(true);
               }}
               aria-label="Add Expense"
-              className="h-11 w-11 rounded-full bg-gradient-to-tr from-teal-700 to-cyan-500 hover:from-teal-800 hover:to-cyan-600 active:scale-95 text-white flex items-center justify-center shadow-lg shadow-teal-600/30 cursor-pointer transition"
+              className="-mt-3 h-12 w-12 rounded-full bg-gradient-to-tr from-teal-700 to-cyan-500 hover:from-teal-800 hover:to-cyan-600 active:scale-95 text-white flex items-center justify-center shadow-lg shadow-teal-600/35 border-2 border-white/80 cursor-pointer transition"
             >
               <Plus className="w-5 h-5" />
             </button>
@@ -1635,12 +1668,18 @@ export default function App() {
               <button
                 key={item.id}
                 onClick={() => setTab(item.id)}
-                className={`flex flex-col items-center justify-center py-2.5 text-[11px] font-medium cursor-pointer ${
-                  active ? 'text-teal-700 font-semibold' : 'text-slate-500'
-                }`}
+                className="flex items-center justify-center py-1 cursor-pointer"
               >
-                <Icon className="w-4 h-4 mb-0.5" />
-                {item.label}
+                <span
+                  className={`flex flex-col items-center justify-center px-3 py-1 rounded-2xl text-[11px] transition ${
+                    active
+                      ? 'bg-teal-500/12 text-teal-800 font-semibold'
+                      : 'text-slate-500 font-medium'
+                  }`}
+                >
+                  <Icon className="w-4 h-4 mb-0.5" />
+                  {item.label}
+                </span>
               </button>
             );
           })}
