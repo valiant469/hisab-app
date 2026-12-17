@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
-import { Copy, Check, ExternalLink, QrCode } from 'lucide-react';
+import { Copy, Check, QrCode } from 'lucide-react';
 import { buildUpiAppLinks, formatRupees } from '../utils/format';
 
 export function UpiQrCard({
@@ -8,7 +8,6 @@ export function UpiQrCard({
   name,
   amountRupees,
   note = 'Hisab settlement',
-  onUpiAppClick,
 }: {
   upiId: string;
   name: string;
@@ -62,24 +61,14 @@ export function UpiQrCard({
         </button>
       </div>
 
-      <div className="grid grid-cols-2 gap-2">
-        <button
-          type="button"
-          onClick={() => setShowQr((s) => !s)}
-          className="flex items-center justify-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2 px-3 rounded-xl cursor-pointer"
-        >
-          <QrCode className="w-3.5 h-3.5" />
-          {showQr ? 'Hide QR' : `Show QR (${formatRupees(Math.round(amountRupees * 100))})`}
-        </button>
-        <a
-          href={links.generic}
-          onClick={() => onUpiAppClick?.('UPI')}
-          className="flex items-center justify-center gap-1.5 bg-white border border-indigo-200 hover:bg-indigo-100 text-indigo-800 text-xs font-semibold py-2 px-3 rounded-xl"
-        >
-          <ExternalLink className="w-3.5 h-3.5" />
-          Open UPI App
-        </a>
-      </div>
+      <button
+        type="button"
+        onClick={() => setShowQr((s) => !s)}
+        className="w-full flex items-center justify-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2 px-3 rounded-xl cursor-pointer"
+      >
+        <QrCode className="w-3.5 h-3.5" />
+        {showQr ? 'Hide QR' : `Show QR (${formatRupees(Math.round(amountRupees * 100))})`}
+      </button>
 
       {showQr && qrDataUrl && (
         <div className="flex flex-col items-center bg-white rounded-xl p-3 border border-indigo-100">

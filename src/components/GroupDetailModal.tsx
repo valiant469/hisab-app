@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { X, Copy, Check, ArrowRight, Plus, UserPlus, Pencil, ExternalLink } from 'lucide-react';
+import { X, Copy, Check, ArrowRight, Plus, UserPlus, Pencil } from 'lucide-react';
 import { api } from '../api';
 import type { Friend, GroupDetail, PendingUpiPayment, User } from '../types';
-import { buildUpiAppLinks, formatRelativeDate, formatRupees } from '../utils/format';
+import { formatRelativeDate, formatRupees } from '../utils/format';
 import { Avatar } from './Avatar';
 
 export function GroupDetailModal({
@@ -138,16 +138,6 @@ export function GroupDetailModal({
                 <div className="space-y-2">
                   {detail.simplifiedTransfers.map((t, i) => {
                     const canRecord = t.from.id === me.id || t.to.id === me.id;
-                    const amountRupees = t.amount_paise / 100;
-                    const upiLinks =
-                      t.from.id === me.id
-                        ? buildUpiAppLinks({
-                            upiId: t.to.upi_id,
-                            name: t.to.name,
-                            amountRupees,
-                            note: `Settled in ${detail.group.name}`,
-                          })
-                        : null;
                     return (
                       <div
                         key={i}
@@ -167,22 +157,15 @@ export function GroupDetailModal({
                         </div>
                         {canRecord && (
                           <div className="flex items-center gap-1.5 shrink-0">
-                            {upiLinks && (
-                              <a
-                                href={upiLinks.generic}
-                                onClick={() =>
-                                  onUpiLaunched?.({
-                                    friend: t.to,
-                                    amount_rupees: amountRupees,
-                                    group_id: groupId,
-                                    note: `Settled in ${detail.group.name}`,
-                                  })
-                                }
-                                className="inline-flex items-center gap-1 bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1 rounded-lg font-semibold"
+                            {t.from.id === me.id && t.to.upi_id && (
+                              <button
+                                onClick={() => navigator.clipboard.writeText(t.to.upi_id || '')}
+                                title={`Copy ${t.to.upi_id}`}
+                                className="inline-flex items-center gap-1 bg-white border border-indigo-200 hover:bg-indigo-50 text-indigo-800 px-2.5 py-1 rounded-lg font-semibold cursor-pointer"
                               >
-                                <ExternalLink className="w-3 h-3" />
-                                Pay UPI
-                              </a>
+                                <Copy className="w-3 h-3" />
+                                Copy UPI
+                              </button>
                             )}
                             <button
                               onClick={() =>
