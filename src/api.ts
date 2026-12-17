@@ -46,6 +46,8 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
+  removeFriend: (friendId: number) =>
+    request<{ ok: boolean }>(`/api/friends/${friendId}`, { method: 'DELETE' }),
   friendLedger: (friendId: number) => request<FriendLedger>(`/api/friends/${friendId}/ledger`),
 
   groups: () => request<{ groups: GroupSummary[] }>('/api/groups'),

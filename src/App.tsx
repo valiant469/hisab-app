@@ -279,6 +279,28 @@ export default function App() {
     loadAll();
   }
 
+  async function handleRemoveFriend(f: Friend) {
+    if (f.net_paise !== 0) {
+      setFriendMsg({
+        type: 'err',
+        text: `Settle your balance with ${f.name} before removing them.`,
+      });
+      return;
+    }
+    if (!confirm(`Remove ${f.name} from your friends list?`)) return;
+    setFriendMsg(null);
+    try {
+      await api.removeFriend(f.id);
+      setFriendMsg({ type: 'ok', text: `Removed ${f.name} from friends.` });
+      loadAll();
+    } catch (err) {
+      setFriendMsg({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Could not remove friend',
+      });
+    }
+  }
+
   if (!authChecked) {
     return (
       <div className="min-h-screen flex items-center justify-center text-sm text-slate-500">
@@ -1226,12 +1248,20 @@ export default function App() {
                                 <p className="text-xs font-semibold text-slate-400">Settled</p>
                               )}
                             </div>
-                            {f.net_paise !== 0 && (
+                            {f.net_paise !== 0 ? (
                               <button
                                 onClick={() => setSettleTarget({ friend: f, netPaise: f.net_paise })}
                                 className="px-3 py-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold cursor-pointer"
                               >
                                 Settle
+                              </button>
+                            ) : (
+                              <button
+                                onClick={() => handleRemoveFriend(f)}
+                                title={`Remove ${f.name}`}
+                                className="p-1.5 rounded-lg text-slate-300 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
+                              >
+                                <Trash2 className="w-4 h-4" />
                               </button>
                             )}
                           </div>

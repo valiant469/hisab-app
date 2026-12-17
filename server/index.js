@@ -204,8 +204,8 @@ export async function createApp(customDb = null) {
       );
 
       const byId = new Map(knownUsers.map((u) => [Number(u.id), { ...u, id: Number(u.id) }]));
-      for (const otherId of balances.keys()) {
-        if (!byId.has(otherId)) {
+      for (const [otherId, b] of balances.entries()) {
+        if (b.netPaise !== 0 && !byId.has(otherId)) {
           const u = await db.get(
             `SELECT id, name, username, upi_id, avatar_color, is_guest FROM users WHERE id = ?`,
             [otherId]
@@ -304,6 +304,59 @@ export async function createApp(customDb = null) {
           last_activity: null,
         },
       });
+    })
+  );
+
+  app.delete(
+    '/api/friends/:id',
+    requireAuth,
+    ah(async (req, res) => {
+      const uid = req.user.id;
+      const friendId = Number(req.params.id);
+      if (!friendId || friendId === uid) {
+        return res.status(400).json({ error: 'Invalid friend ID' });
+      }
+
+      const { balances } = await computeViewerLedger(db, uid);
+      const net = balances.get(friendId)?.netPaise || 0;
+      if (net !== 0) {
+        return res
+          .status(400)
+          .json({ error: 'Settle your balance with this friend before removing them.' });
+      }
+
+      const friend = await db.get(`SELECT id, is_guest, created_by FROM users WHERE id = ?`, [
+        friendId,
+      ]);
+      if (!friend) return res.status(404).json({ error: 'Friend not found' });
+
+      await db.tx(async (tx) => {
+        await tx.run(
+          `DELETE FROM friendships WHERE (user_id = ? AND friend_id = ?) OR (user_id = ? AND friend_id = ?)`,
+          [uid, friendId, friendId, uid]
+        );
+        if (Number(friend.is_guest) === 1 && Number(friend.created_by) === uid) {
+          const refExp = await tx.get(
+            `SELECT 1 FROM expenses WHERE paid_by = ? LIMIT 1`,
+            [friendId]
+          );
+          const refSplit = await tx.get(
+            `SELECT 1 FROM expense_splits WHERE user_id = ? LIMIT 1`,
+            [friendId]
+          );
+          const refSettle = await tx.get(
+            `SELECT 1 FROM settlements WHERE from_user_id = ? OR to_user_id = ? LIMIT 1`,
+            [friendId, friendId]
+          );
+          if (!refExp && !refSplit && !refSettle) {
+            await tx.run(`DELETE FROM users WHERE id = ?`, [friendId]);
+          } else {
+            await tx.run(`UPDATE users SET created_by = NULL WHERE id = ?`, [friendId]);
+          }
+        }
+      });
+
+      res.json({ ok: true });
     })
   );
 
