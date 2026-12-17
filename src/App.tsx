@@ -106,36 +106,6 @@ export default function App() {
     }
   }, []);
 
-  useEffect(() => {
-    checkPendingUpiReturn();
-    const onVisibility = () => {
-      if (document.visibilityState === 'visible') checkPendingUpiReturn();
-    };
-    const onFocus = () => checkPendingUpiReturn();
-    document.addEventListener('visibilitychange', onVisibility);
-    window.addEventListener('focus', onFocus);
-    return () => {
-      document.removeEventListener('visibilitychange', onVisibility);
-      window.removeEventListener('focus', onFocus);
-    };
-  }, [checkPendingUpiReturn]);
-
-  function handleUpiLaunched(pending: PendingUpiPayment) {
-    try {
-      sessionStorage.setItem(
-        PENDING_UPI_KEY,
-        JSON.stringify({ ...pending, launchedAt: Date.now() })
-      );
-    } catch {
-      // Ignore storage errors
-    }
-    setTimeout(() => {
-      if (document.visibilityState === 'visible') {
-        checkPendingUpiReturn();
-      }
-    }, 900);
-  }
-
   const loadAll = useCallback(async () => {
     setSyncing(true);
     try {
@@ -153,6 +123,42 @@ export default function App() {
       setSyncing(false);
     }
   }, [typeFilter, categoryFilter, searchQ]);
+
+  useEffect(() => {
+    checkPendingUpiReturn();
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        checkPendingUpiReturn();
+        if (user) loadAll();
+      }
+    };
+    const onFocus = () => {
+      checkPendingUpiReturn();
+      if (user) loadAll();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('focus', onFocus);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('focus', onFocus);
+    };
+  }, [checkPendingUpiReturn, user, loadAll]);
+
+  function handleUpiLaunched(pending: PendingUpiPayment) {
+    try {
+      sessionStorage.setItem(
+        PENDING_UPI_KEY,
+        JSON.stringify({ ...pending, launchedAt: Date.now() })
+      );
+    } catch {
+      // Ignore storage errors
+    }
+    setTimeout(() => {
+      if (document.visibilityState === 'visible') {
+        checkPendingUpiReturn();
+      }
+    }, 900);
+  }
 
   useEffect(() => {
     api
@@ -1588,6 +1594,7 @@ export default function App() {
           me={user}
           friend={settleTarget.friend}
           initialNetPaise={settleTarget.netPaise}
+          groups={groups}
           onClose={() => setSettleTarget(null)}
           onUpiLaunched={handleUpiLaunched}
           onSaved={() => {

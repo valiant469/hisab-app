@@ -1,14 +1,16 @@
-import React, { useState } from 'react';
-import { X, CheckCircle2, ExternalLink } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { X, CheckCircle2 } from 'lucide-react';
 import { api } from '../api';
-import type { PendingUpiPayment, User } from '../types';
-import { buildUpiAppLinks, formatRupees } from '../utils/format';
+import type { GroupSummary, PendingUpiPayment, User } from '../types';
+import { formatRupees } from '../utils/format';
+import { UpiQrCard } from './UpiQrCard';
 
 export function SettleModal({
   me,
   friend,
   initialNetPaise,
   groupId = null,
+  groups = [],
   onClose,
   onSaved,
   onUpiLaunched,
@@ -17,10 +19,16 @@ export function SettleModal({
   friend: User;
   initialNetPaise: number; // >0 friend owes me; <0 I owe friend
   groupId?: number | null;
+  groups?: GroupSummary[];
   onClose: () => void;
   onSaved: () => void;
   onUpiLaunched?: (pending: PendingUpiPayment) => void;
 }) {
+  const sharedGroups = useMemo(
+    () => groups.filter((g) => g.members.some((m) => m.id === friend.id)),
+    [groups, friend.id]
+  );
+
   // Default direction: whoever owes pays
   const [direction, setDirection] = useState<'friend_to_me' | 'me_to_friend'>(
     initialNetPaise >= 0 ? 'friend_to_me' : 'me_to_friend'
@@ -28,6 +36,13 @@ export function SettleModal({
   const [amount, setAmount] = useState(
     initialNetPaise !== 0 ? (Math.abs(initialNetPaise) / 100).toString() : ''
   );
+  const [selectedGroupId, setSelectedGroupId] = useState<string>(() => {
+    if (groupId) return String(groupId);
+    // Auto-select if there is exactly 1 shared group with an unsettled balance
+    const activeShared = sharedGroups.filter((g) => g.my_net_paise !== 0);
+    if (activeShared.length === 1) return String(activeShared[0].id);
+    return '';
+  });
   const [method, setMethod] = useState('UPI');
   const [note, setNote] = useState('');
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
@@ -35,31 +50,10 @@ export function SettleModal({
   const [error, setError] = useState('');
 
   const parsedAmount = Number(amount);
-  const upiLinks =
-    direction === 'me_to_friend' && Number.isFinite(parsedAmount) && parsedAmount > 0
-      ? buildUpiAppLinks({
-          upiId: friend.upi_id,
-          name: friend.name,
-          amountRupees: parsedAmount,
-          note: note || 'Hisab settlement',
-        })
-      : null;
-
-  function handleUpiClick(appLabel: string) {
-    if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) return;
-    onUpiLaunched?.({
-      friend,
-      amount_rupees: parsedAmount,
-      group_id: groupId,
-      note: note || `Paid via ${appLabel}`,
-    });
-    onClose();
-  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const num = Number(amount);
-    if (!Number.isFinite(num) || num <= 0) {
+    if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
       setError('Enter a valid amount in ₹');
       return;
     }
@@ -69,8 +63,8 @@ export function SettleModal({
       await api.createSettlement({
         from_user_id: direction === 'me_to_friend' ? me.id : friend.id,
         to_user_id: direction === 'me_to_friend' ? friend.id : me.id,
-        amount_rupees: num,
-        group_id: groupId,
+        amount_rupees: parsedAmount,
+        group_id: selectedGroupId ? Number(selectedGroupId) : null,
         method,
         note,
         settled_at: new Date(`${date}T12:00:00`).toISOString(),
@@ -85,8 +79,8 @@ export function SettleModal({
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div className="glass-modal w-full max-w-md rounded-t-3xl sm:rounded-2xl overflow-hidden pb-safe">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+      <div className="glass-modal w-full max-w-md max-h-[92dvh] rounded-t-3xl sm:rounded-2xl flex flex-col overflow-hidden pb-safe">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 shrink-0">
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-5 h-5 text-emerald-600" />
             <h2 className="font-bold text-slate-900">Record Settlement</h2>
@@ -96,7 +90,7 @@ export function SettleModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-5 space-y-4">
+        <form onSubmit={handleSubmit} className="p-5 space-y-4 overflow-y-auto">
           {initialNetPaise !== 0 && (
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-600">
               Current balance:{' '}
@@ -137,7 +131,7 @@ export function SettleModal({
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <div>
+            <div className="min-w-0">
               <label className="block text-xs font-semibold text-slate-700 mb-1">Amount (₹)</label>
               <input
                 type="number"
@@ -148,15 +142,15 @@ export function SettleModal({
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 placeholder="0.00"
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-teal-600"
+                className="w-full h-10 px-3 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-teal-600"
               />
             </div>
-            <div>
+            <div className="min-w-0">
               <label className="block text-xs font-semibold text-slate-700 mb-1">Method</label>
               <select
                 value={method}
                 onChange={(e) => setMethod(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600"
+                className="w-full h-10 px-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600"
               >
                 <option value="UPI">UPI (GPay/PhonePe)</option>
                 <option value="Cash">Cash</option>
@@ -166,70 +160,69 @@ export function SettleModal({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          {sharedGroups.length > 0 && (
             <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                For Group <span className="text-slate-400 font-normal">(keeps group balances synced)</span>
+              </label>
+              <select
+                value={selectedGroupId}
+                onChange={(e) => setSelectedGroupId(e.target.value)}
+                className="w-full h-10 px-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600"
+              >
+                <option value="">General (Not linked to a group)</option>
+                {sharedGroups.map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="min-w-0">
               <label className="block text-xs font-semibold text-slate-700 mb-1">Date</label>
               <input
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+                className="w-full h-10 px-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
               />
             </div>
-            <div>
+            <div className="min-w-0">
               <label className="block text-xs font-semibold text-slate-700 mb-1">Note (optional)</label>
               <input
                 type="text"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder="e.g. GPay ref"
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+                className="w-full h-10 px-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
               />
             </div>
           </div>
 
-          {direction === 'me_to_friend' && upiLinks && (
-            <div className="bg-indigo-50/80 border border-indigo-200 rounded-xl p-3 space-y-2">
-              <a
-                href={upiLinks.generic}
-                onClick={() => handleUpiClick('UPI')}
-                className="w-full flex items-center justify-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2.5 px-3 rounded-xl"
-              >
-                <ExternalLink className="w-4 h-4" />
-                Pay {formatRupees(Math.round(parsedAmount * 100))} via UPI App
-              </a>
-              <div className="grid grid-cols-3 gap-1.5">
-                <a
-                  href={upiLinks.gpay}
-                  onClick={() => handleUpiClick('GPay')}
-                  className="text-center py-1.5 rounded-lg bg-white border border-indigo-200 text-[11px] font-semibold text-indigo-800 hover:bg-indigo-50"
-                >
-                  GPay
-                </a>
-                <a
-                  href={upiLinks.phonepe}
-                  onClick={() => handleUpiClick('PhonePe')}
-                  className="text-center py-1.5 rounded-lg bg-white border border-indigo-200 text-[11px] font-semibold text-indigo-800 hover:bg-indigo-50"
-                >
-                  PhonePe
-                </a>
-                <a
-                  href={upiLinks.paytm}
-                  onClick={() => handleUpiClick('Paytm')}
-                  className="text-center py-1.5 rounded-lg bg-white border border-indigo-200 text-[11px] font-semibold text-indigo-800 hover:bg-indigo-50"
-                >
-                  Paytm
-                </a>
-              </div>
-              <p className="text-[10px] text-indigo-700 text-center">
-                Paying {friend.upi_id} • We’ll prompt to settle when you return
-              </p>
-            </div>
+          {direction === 'me_to_friend' && friend.upi_id && Number.isFinite(parsedAmount) && parsedAmount > 0 && (
+            <UpiQrCard
+              upiId={friend.upi_id}
+              name={friend.name}
+              amountRupees={parsedAmount}
+              note={note || 'Hisab settlement'}
+              onUpiAppClick={(appLabel) => {
+                onUpiLaunched?.({
+                  friend,
+                  amount_rupees: parsedAmount,
+                  group_id: selectedGroupId ? Number(selectedGroupId) : null,
+                  note: note || `Paid via ${appLabel}`,
+                });
+                onClose();
+              }}
+            />
           )}
 
           {direction === 'me_to_friend' && !friend.upi_id && (
             <p className="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-              Tip: Ask {friend.name} to add their UPI ID in Profile Settings for 1-tap UPI pay.
+              Tip: Ask {friend.name} to add their UPI ID in Profile Settings for QR &amp; 1-tap UPI pay.
             </p>
           )}
 
@@ -239,7 +232,7 @@ export function SettleModal({
             </div>
           )}
 
-          <div className="flex gap-2 pt-2">
+          <div className="flex gap-2 pt-1">
             <button
               type="button"
               onClick={onClose}

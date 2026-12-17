@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { X, Copy, Check, Clock, Trash2, CheckCircle2, Share2, ExternalLink, Pencil } from 'lucide-react';
+import { X, Copy, Check, Clock, Trash2, CheckCircle2, Share2, Pencil } from 'lucide-react';
 import { api } from '../api';
 import type { FriendLedger, PendingUpiPayment, User } from '../types';
 import {
@@ -9,6 +9,7 @@ import {
   formatRupees,
 } from '../utils/format';
 import { Avatar } from './Avatar';
+import { UpiQrCard } from './UpiQrCard';
 
 export function FriendLedgerDrawer({
   me,
@@ -136,22 +137,6 @@ export function FriendLedgerDrawer({
                   <CheckCircle2 className="w-4 h-4" />
                   Settle Up
                 </button>
-                {upiPayHref && (
-                  <a
-                    href={upiPayHref}
-                    onClick={() =>
-                      onUpiLaunched?.({
-                        friend: ledger.friend,
-                        amount_rupees: -ledger.net_paise / 100,
-                        note: 'Paid via UPI app',
-                      })
-                    }
-                    className="inline-flex items-center justify-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2.5 px-3 rounded-xl"
-                  >
-                    <ExternalLink className="w-4 h-4" />
-                    Pay via UPI
-                  </a>
-                )}
                 <button
                   onClick={handleShareOrCopyReminder}
                   className="inline-flex items-center justify-center gap-1.5 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold py-2.5 px-3 rounded-xl cursor-pointer"
@@ -166,6 +151,22 @@ export function FriendLedgerDrawer({
                   {copied ? 'Copied!' : 'Share / Copy'}
                 </button>
               </div>
+
+              {upiPayHref && ledger.friend.upi_id && (
+                <UpiQrCard
+                  upiId={ledger.friend.upi_id}
+                  name={ledger.friend.name}
+                  amountRupees={-ledger.net_paise / 100}
+                  note="Hisab settlement"
+                  onUpiAppClick={(appLabel) =>
+                    onUpiLaunched?.({
+                      friend: ledger.friend,
+                      amount_rupees: -ledger.net_paise / 100,
+                      note: `Paid via ${appLabel}`,
+                    })
+                  }
+                />
+              )}
             </div>
 
             <div className="flex-1 overflow-y-auto p-5 space-y-3">

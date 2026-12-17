@@ -124,9 +124,12 @@ export function GroupDetailModal({
 
             {/* Simplified Settlement Plan */}
             <div>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
                 Simplified Settlement Plan (Minimum Transfers)
               </h3>
+              <p className="text-[11px] text-slate-400 mb-2">
+                Includes bills &amp; settlements linked to this group.
+              </p>
               {detail.simplifiedTransfers.length === 0 ? (
                 <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium px-3.5 py-3 rounded-xl">
                   Everyone in this group is completely settled up!
