@@ -71,7 +71,8 @@ try {
   assert.equal(groupSummary.simplifiedTransfers[0].amount_paise, 60000);
 
   await db.run(
-    `INSERT INTO settlements VALUES (1, 2, 1, 30000, 1, 'UPI', '', '2026-12-12T10:00:00Z', 2, '2026-12-12T10:00:00Z')`
+    `INSERT INTO settlements (id, from_user_id, to_user_id, amount_paise, group_id, method, note, status, settled_at, created_by, created_at)
+     VALUES (1, 2, 1, 30000, 1, 'UPI', '', 'approved', '2026-12-12T10:00:00Z', 2, '2026-12-12T10:00:00Z')`
   );
   const aaravAfter = await computeViewerLedger(db, 1);
   assert.equal(aaravAfter.balances.get(2).netPaise, 0);

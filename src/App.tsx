@@ -269,6 +269,16 @@ export default function App() {
     loadAll();
   }
 
+  async function handleApproveSettlement(id: number) {
+    await api.approveSettlement(id);
+    loadAll();
+  }
+
+  async function handleRejectSettlement(id: number) {
+    await api.rejectSettlement(id);
+    loadAll();
+  }
+
   if (!authChecked) {
     return (
       <div className="min-h-screen flex items-center justify-center text-sm text-slate-500">
@@ -474,6 +484,48 @@ export default function App() {
                     </div>
                   </div>
                 </div>
+
+                {/* Pending Settlement Approvals (Mobile) */}
+                {dashboard.pending_approvals && dashboard.pending_approvals.length > 0 && (
+                  <div className="glass-card rounded-2xl p-3 border-amber-300/80 bg-amber-50/75 shrink-0 space-y-2">
+                    <p className="text-[11px] font-bold text-amber-900 flex items-center gap-1.5">
+                      <Clock className="w-3.5 h-3.5 text-amber-700" />
+                      <span>Confirm Payments Received ({dashboard.pending_approvals.length})</span>
+                    </p>
+                    <div className="space-y-1.5 max-h-28 overflow-y-auto">
+                      {dashboard.pending_approvals.map((pa) => (
+                        <div
+                          key={pa.id}
+                          className="flex items-center justify-between gap-2 bg-white/80 rounded-xl px-2.5 py-2"
+                        >
+                          <div className="min-w-0">
+                            <p className="text-xs font-bold text-slate-900 truncate">
+                              {pa.from_user.name} paid {formatRupees(pa.amount_paise)}
+                            </p>
+                            <p className="text-[10px] text-slate-500 truncate">
+                              via {pa.method}
+                              {pa.note ? ` • ${pa.note}` : ''}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-1 shrink-0">
+                            <button
+                              onClick={() => handleApproveSettlement(pa.id)}
+                              className="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg cursor-pointer"
+                            >
+                              Approve
+                            </button>
+                            <button
+                              onClick={() => handleRejectSettlement(pa.id)}
+                              className="bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-semibold px-2 py-1 rounded-lg cursor-pointer"
+                            >
+                              Decline
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 {/* Floating Segmented Tab Pill */}
                 <div className="grid grid-cols-3 glass-card p-1 rounded-full shrink-0">
@@ -728,6 +780,51 @@ export default function App() {
                   <p className="text-[11px] text-slate-500 mt-1">Only your actual share</p>
                 </div>
               </div>
+
+              {/* Pending Settlement Approvals (Desktop) */}
+              {dashboard.pending_approvals && dashboard.pending_approvals.length > 0 && (
+                <div className="glass-card rounded-2xl p-4 bg-amber-50/75 border-amber-200 space-y-2.5">
+                  <div className="flex items-center gap-2 text-amber-900 font-bold text-sm">
+                    <Clock className="w-4 h-4 text-amber-700" />
+                    <span>Confirm Payments Received ({dashboard.pending_approvals.length})</span>
+                  </div>
+                  <div className="grid sm:grid-cols-2 gap-2.5">
+                    {dashboard.pending_approvals.map((pa) => (
+                      <div
+                        key={pa.id}
+                        className="flex items-center justify-between gap-3 bg-white/85 border border-amber-200 rounded-xl px-3.5 py-2.5"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <Avatar name={pa.from_user.name} color={pa.from_user.avatar_color} size="sm" />
+                          <div className="min-w-0">
+                            <p className="text-xs font-bold text-slate-900 truncate">
+                              {pa.from_user.name} marked {formatRupees(pa.amount_paise)} paid
+                            </p>
+                            <p className="text-[11px] text-slate-500 truncate">
+                              {pa.method}
+                              {pa.note ? ` • ${pa.note}` : ''}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            onClick={() => handleApproveSettlement(pa.id)}
+                            className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer"
+                          >
+                            Approve
+                          </button>
+                          <button
+                            onClick={() => handleRejectSettlement(pa.id)}
+                            className="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold px-2.5 py-1.5 rounded-lg cursor-pointer"
+                          >
+                            Decline
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* Pending 2+ Days Alert */}
               {dashboard.pending_alerts.length > 0 && (

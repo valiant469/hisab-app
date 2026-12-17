@@ -82,6 +82,15 @@ export interface GroupDetail {
   }>;
 }
 
+export interface PendingApproval {
+  id: number;
+  from_user: User;
+  amount_paise: number;
+  method: string;
+  note: string;
+  settled_at: string;
+}
+
 export interface DashboardData {
   to_receive_paise: number;
   to_pay_paise: number;
@@ -95,6 +104,7 @@ export interface DashboardData {
     age_days: number;
     pending_since: string;
   }>;
+  pending_approvals: PendingApproval[];
   recent_activity: Array<{
     kind: 'expense' | 'settlement';
     id: number;
@@ -115,6 +125,9 @@ export interface FriendLedgerItem {
   title: string;
   category?: string;
   method?: string;
+  status?: 'pending' | 'approved' | 'rejected';
+  from_user_id?: number;
+  to_user_id?: number;
   expense_type?: string;
   total_amount_paise: number;
   impact_paise: number;

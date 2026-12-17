@@ -139,7 +139,7 @@ try {
   const bobAfterEdit = await apiFetch('/api/dashboard', { cookie: bobCookie });
   assert.equal(bobAfterEdit.json.to_pay_paise, 60000);
 
-  // Bob settles ₹600 with Alice
+  // Bob (payer) settles ₹600 with Alice -> should be pending until Alice approves
   const settle = await apiFetch('/api/settlements', {
     method: 'POST',
     cookie: bobCookie,
@@ -152,10 +152,24 @@ try {
     },
   });
   assert.equal(settle.status, 201);
+  assert.equal(settle.json.status, 'pending');
+
+  // Balance should still be ₹600 until Alice approves, and Alice sees 1 pending approval
+  const alicePending = await apiFetch('/api/dashboard', { cookie: aliceCookie });
+  assert.equal(alicePending.json.to_receive_paise, 60000);
+  assert.equal(alicePending.json.pending_approvals.length, 1);
+
+  // Alice (receiver) approves receipt
+  const approve = await apiFetch(`/api/settlements/${settle.json.id}/approve`, {
+    method: 'POST',
+    cookie: aliceCookie,
+  });
+  assert.equal(approve.status, 200);
 
   const aliceAfter = await apiFetch('/api/dashboard', { cookie: aliceCookie });
   assert.equal(aliceAfter.json.to_receive_paise, 0);
   assert.equal(aliceAfter.json.net_paise, 0);
+  assert.equal(aliceAfter.json.pending_approvals.length, 0);
 
   const csvRes = await apiFetch('/api/export/csv', { cookie: aliceCookie });
   assert.equal(csvRes.status, 200);

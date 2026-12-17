@@ -114,6 +114,7 @@ export async function computeViewerLedger(db, viewerId) {
   }
 
   for (const st of settlements) {
+    if (st.status && st.status !== 'approved') continue;
     const fromId = Number(st.from_user_id);
     const toId = Number(st.to_user_id);
     const amt = Number(st.amount_paise);
@@ -201,7 +202,7 @@ export async function computeGroupBalancesAndSimplification(db, groupId) {
   }
 
   const settlements = await db.all(
-    `SELECT * FROM settlements WHERE group_id = ? ORDER BY settled_at DESC, id DESC`,
+    `SELECT * FROM settlements WHERE group_id = ? AND status = 'approved' ORDER BY settled_at DESC, id DESC`,
     [groupId]
   );
 

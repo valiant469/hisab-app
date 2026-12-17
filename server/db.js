@@ -146,6 +146,7 @@ export async function initSchema(db) {
       group_id INTEGER REFERENCES groups(id) ON DELETE SET NULL,
       method TEXT NOT NULL DEFAULT 'UPI',
       note TEXT DEFAULT '',
+      status TEXT NOT NULL DEFAULT 'approved' CHECK(status IN ('pending', 'approved', 'rejected')),
       settled_at TEXT NOT NULL,
       created_by INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       created_at TEXT NOT NULL
@@ -157,4 +158,9 @@ export async function initSchema(db) {
     CREATE INDEX IF NOT EXISTS idx_settlements_from ON settlements(from_user_id);
     CREATE INDEX IF NOT EXISTS idx_settlements_to ON settlements(to_user_id);
   `);
+
+  const settlementCols = await db.all(`PRAGMA table_info(settlements)`);
+  if (!settlementCols.some((c) => c.name === 'status')) {
+    await db.exec(`ALTER TABLE settlements ADD COLUMN status TEXT NOT NULL DEFAULT 'approved'`);
+  }
 }

@@ -226,6 +226,12 @@ export function SettleModal({
             </p>
           )}
 
+          {direction === 'me_to_friend' && !friend.is_guest && (
+            <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+              {friend.name} will be asked to confirm receipt before the balance clears.
+            </p>
+          )}
+
           {error && (
             <div className="bg-rose-50 border border-rose-200 text-rose-700 text-xs px-3 py-2 rounded-xl">
               {error}

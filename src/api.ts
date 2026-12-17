@@ -88,7 +88,14 @@ export const api = {
     note?: string;
     settled_at?: string;
   }) =>
-    request<{ id: number }>('/api/settlements', { method: 'POST', body: JSON.stringify(payload) }),
+    request<{ id: number; status: 'pending' | 'approved' }>('/api/settlements', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  approveSettlement: (id: number) =>
+    request<{ ok: boolean; status: string }>(`/api/settlements/${id}/approve`, { method: 'POST' }),
+  rejectSettlement: (id: number) =>
+    request<{ ok: boolean; status: string }>(`/api/settlements/${id}/reject`, { method: 'POST' }),
   deleteSettlement: (id: number) =>
     request<{ ok: boolean }>(`/api/settlements/${id}`, { method: 'DELETE' }),
 };

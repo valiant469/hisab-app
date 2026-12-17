@@ -379,6 +379,9 @@ export async function createApp(customDb = null) {
           id: Number(st.id),
           title: fromId === uid ? `You paid ${friend.name}` : `${friend.name} paid you`,
           method: st.method,
+          status: st.status || 'approved',
+          from_user_id: fromId,
+          to_user_id: toId,
           total_amount_paise: amt,
           impact_paise: impactPaise,
           notes: st.note,
@@ -904,14 +907,51 @@ export async function createApp(customDb = null) {
           .json({ error: 'You can only record settlements involving yourself or your group' });
       }
 
+      const toUser = await db.get(`SELECT id, is_guest FROM users WHERE id = ?`, [toUserId]);
+      if (!toUser) return res.status(404).json({ error: 'Recipient user not found' });
+
+      // If payer marks settled to a registered user, require receiver approval
+      const status =
+        fromUserId === uid && Number(toUser.is_guest) === 0 ? 'pending' : 'approved';
+
       const now = new Date().toISOString();
       const info = await db.run(
-        `INSERT INTO settlements (from_user_id, to_user_id, amount_paise, group_id, method, note, settled_at, created_by, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [fromUserId, toUserId, amountPaise, groupId, method, note, settledAt, uid, now]
+        `INSERT INTO settlements (from_user_id, to_user_id, amount_paise, group_id, method, note, status, settled_at, created_by, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [fromUserId, toUserId, amountPaise, groupId, method, note, status, settledAt, uid, now]
       );
 
-      res.status(201).json({ id: info.lastInsertRowid });
+      res.status(201).json({ id: info.lastInsertRowid, status });
+    })
+  );
+
+  app.post(
+    '/api/settlements/:id/approve',
+    requireAuth,
+    ah(async (req, res) => {
+      const sid = Number(req.params.id);
+      const st = await db.get(`SELECT * FROM settlements WHERE id = ?`, [sid]);
+      if (!st) return res.status(404).json({ error: 'Settlement not found' });
+      if (Number(st.to_user_id) !== req.user.id) {
+        return res.status(403).json({ error: 'Only the receiver can approve this settlement' });
+      }
+      await db.run(`UPDATE settlements SET status = 'approved' WHERE id = ?`, [sid]);
+      res.json({ ok: true, status: 'approved' });
+    })
+  );
+
+  app.post(
+    '/api/settlements/:id/reject',
+    requireAuth,
+    ah(async (req, res) => {
+      const sid = Number(req.params.id);
+      const st = await db.get(`SELECT * FROM settlements WHERE id = ?`, [sid]);
+      if (!st) return res.status(404).json({ error: 'Settlement not found' });
+      if (Number(st.to_user_id) !== req.user.id) {
+        return res.status(403).json({ error: 'Only the receiver can decline this settlement' });
+      }
+      await db.run(`UPDATE settlements SET status = 'rejected' WHERE id = ?`, [sid]);
+      res.json({ ok: true, status: 'rejected' });
     })
   );
 
@@ -1021,26 +1061,45 @@ export async function createApp(customDb = null) {
             date: e.expense_date,
           };
         }),
-        ...settlements.map((s) => {
-          const fromId = Number(s.from_user_id);
-          const amt = Number(s.amount_paise);
-          return {
-            kind: 'settlement',
-            id: Number(s.id),
-            title:
-              fromId === uid ? `Settled with ${s.to_name}` : `${s.from_name} settled with you`,
-            category: s.method,
-            expense_type: 'settlement',
-            amount_paise: amt,
-            my_share_paise: 0,
-            my_impact_paise: fromId === uid ? amt : -amt,
-            paid_by: { id: fromId, name: s.from_name, avatar_color: s.from_color },
-            date: s.settled_at,
-          };
-        }),
+        ...settlements
+          .filter((s) => !s.status || s.status === 'approved')
+          .map((s) => {
+            const fromId = Number(s.from_user_id);
+            const amt = Number(s.amount_paise);
+            return {
+              kind: 'settlement',
+              id: Number(s.id),
+              title:
+                fromId === uid ? `Settled with ${s.to_name}` : `${s.from_name} settled with you`,
+              category: s.method,
+              expense_type: 'settlement',
+              amount_paise: amt,
+              my_share_paise: 0,
+              my_impact_paise: fromId === uid ? amt : -amt,
+              paid_by: { id: fromId, name: s.from_name, avatar_color: s.from_color },
+              date: s.settled_at,
+            };
+          }),
       ]
         .sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id)
         .slice(0, 12);
+
+      const pendingApprovals = settlements
+        .filter((s) => Number(s.to_user_id) === uid && s.status === 'pending')
+        .map((s) => ({
+          id: Number(s.id),
+          from_user: {
+            id: Number(s.from_user_id),
+            name: s.from_name,
+            username: s.from_username,
+            avatar_color: s.from_color,
+          },
+          amount_paise: Number(s.amount_paise),
+          method: s.method,
+          note: s.note || '',
+          settled_at: s.settled_at,
+        }))
+        .sort((a, b) => b.settled_at.localeCompare(a.settled_at));
 
       res.json({
         to_receive_paise: toReceivePaise,
@@ -1050,6 +1109,7 @@ export async function createApp(customDb = null) {
         month_label: now.toLocaleString('en-IN', { month: 'long', year: 'numeric' }),
         category_breakdown: categoryBreakdown,
         pending_alerts: pendingAlerts,
+        pending_approvals: pendingApprovals,
         recent_activity: recentActivity,
       });
     })

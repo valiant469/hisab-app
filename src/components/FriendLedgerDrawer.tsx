@@ -54,6 +54,18 @@ export function FriendLedgerDrawer({
     onChanged();
   }
 
+  async function handleApprove(id: number) {
+    await api.approveSettlement(id);
+    await load();
+    onChanged();
+  }
+
+  async function handleReject(id: number) {
+    await api.rejectSettlement(id);
+    await load();
+    onChanged();
+  }
+
   async function handleShareOrCopyReminder() {
     if (!ledger) return;
     const text = buildWhatsAppReminder(me, ledger);
@@ -189,9 +201,21 @@ export function FriendLedgerDrawer({
                           </span>
                         )}
                         {item.kind === 'settlement' && (
-                          <span className="text-[11px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full font-medium">
-                            {item.method || 'Settlement'}
-                          </span>
+                          <>
+                            <span className="text-[11px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full font-medium">
+                              {item.method || 'Settlement'}
+                            </span>
+                            {item.status === 'pending' && (
+                              <span className="text-[11px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-semibold">
+                                Pending Approval
+                              </span>
+                            )}
+                            {item.status === 'rejected' && (
+                              <span className="text-[11px] bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full font-semibold">
+                                Declined
+                              </span>
+                            )}
+                          </>
                         )}
                       </div>
                       <p className="text-xs text-slate-500 mt-0.5">
@@ -205,6 +229,24 @@ export function FriendLedgerDrawer({
                         )}
                       </p>
                       {item.notes && <p className="text-xs text-slate-400 mt-1">{item.notes}</p>}
+                      {item.kind === 'settlement' &&
+                        item.status === 'pending' &&
+                        item.to_user_id === me.id && (
+                          <div className="flex gap-1.5 mt-2">
+                            <button
+                              onClick={() => handleApprove(item.id)}
+                              className="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg cursor-pointer"
+                            >
+                              Confirm Received
+                            </button>
+                            <button
+                              onClick={() => handleReject(item.id)}
+                              className="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-semibold px-2.5 py-1 rounded-lg cursor-pointer"
+                            >
+                              Not Received
+                            </button>
+                          </div>
+                        )}
                     </div>
 
                     <div className="text-right shrink-0 flex items-center gap-2">
