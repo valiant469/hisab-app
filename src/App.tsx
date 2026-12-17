@@ -5,6 +5,7 @@ import {
   Clock,
   Download,
   IndianRupee,
+  KeyRound,
   LayoutDashboard,
   LogOut,
   Pencil,
@@ -1288,15 +1289,15 @@ export default function App() {
           {tab === 'groups' && (
             <div className="flex-1 min-h-0 flex flex-col gap-3 md:gap-5">
               {/* Mobile compact toggles */}
-              <div className="md:hidden flex gap-2 shrink-0">
+              <div className="md:hidden grid grid-cols-2 gap-2.5 shrink-0">
                 <button
                   onClick={() =>
                     setMobileGroupForm((v) => (v === 'create' ? 'none' : 'create'))
                   }
-                  className={`flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold border cursor-pointer ${
+                  className={`inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-full text-xs font-semibold transition cursor-pointer ${
                     mobileGroupForm === 'create'
-                      ? 'bg-teal-700 text-white border-teal-700'
-                      : 'bg-white text-teal-800 border-slate-200'
+                      ? 'bg-gradient-to-r from-teal-700 to-cyan-600 text-white shadow-md shadow-teal-600/20'
+                      : 'glass-card text-slate-800 hover:bg-white/75'
                   }`}
                 >
                   <Plus className="w-3.5 h-3.5" /> New Group
@@ -1305,13 +1306,13 @@ export default function App() {
                   onClick={() =>
                     setMobileGroupForm((v) => (v === 'join' ? 'none' : 'join'))
                   }
-                  className={`flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold border cursor-pointer ${
+                  className={`inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-full text-xs font-semibold transition cursor-pointer ${
                     mobileGroupForm === 'join'
-                      ? 'bg-slate-800 text-white border-slate-800'
-                      : 'bg-white text-slate-700 border-slate-200'
+                      ? 'bg-gradient-to-r from-teal-700 to-cyan-600 text-white shadow-md shadow-teal-600/20'
+                      : 'glass-card text-slate-800 hover:bg-white/75'
                   }`}
                 >
-                  <UsersRound className="w-3.5 h-3.5" /> Join by Code
+                  <KeyRound className="w-3.5 h-3.5" /> Join by Code
                 </button>
               </div>
 
@@ -1423,12 +1424,12 @@ export default function App() {
                   <button
                     key={g.id}
                     onClick={() => setActiveGroupId(g.id)}
-                    className="bg-white border border-slate-200 hover:border-teal-400 rounded-2xl p-4 text-left transition shadow-2xs cursor-pointer flex flex-col justify-between gap-4"
+                    className="glass-card hover:bg-white/75 rounded-3xl p-4 text-left transition cursor-pointer flex flex-col justify-between gap-3.5"
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2 mb-1">
                         <h4 className="font-bold text-slate-900 truncate">{g.name}</h4>
-                        <span className="text-[11px] font-mono bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">
+                        <span className="text-[11px] font-mono bg-slate-900/5 border border-white/80 text-slate-700 px-2.5 py-0.5 rounded-full shrink-0">
                           {g.invite_code}
                         </span>
                       </div>
@@ -1437,15 +1438,15 @@ export default function App() {
                       </p>
                     </div>
 
-                    <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                    <div className="pt-3 border-t border-white/60 flex items-center justify-between text-xs">
                       <div>
-                        <p className="text-slate-400">Total Spend</p>
-                        <p className="font-bold text-slate-900">{formatRupees(g.total_spend_paise)}</p>
+                        <p className="text-slate-500">Total Spend</p>
+                        <p className="text-sm font-bold text-slate-900">{formatRupees(g.total_spend_paise)}</p>
                       </div>
                       <div className="text-right">
-                        <p className="text-slate-400">Your Balance</p>
+                        <p className="text-slate-500">Your Balance</p>
                         <p
-                          className={`font-bold ${
+                          className={`text-sm font-bold ${
                             g.my_net_paise > 0
                               ? 'text-emerald-700'
                               : g.my_net_paise < 0
